@@ -609,7 +609,7 @@ function extraPages(d) {
   }
   // ── 숫자로 본 N일: 기록표의 수유·잠·기저귀를 더한다. 끝나지 않은 채 12시간을 넘긴 잠, 14시간 이상인 잠은 뺀다
   const now = d.today ? Date.now() : new Date(today + 'T23:59').getTime(), feeds = logs.filter(l => l.kind === 'feed'), dia = logs.filter(l => l.kind === 'diaper');
-  const sleeps = logs.filter(l => l.kind === 'sleep').map(l => { const a = new Date(l.at).getTime(), b = l.ended_at ? new Date(l.ended_at).getTime() : now; return { at: l.at, h: (b - a) / 36e5, open: !l.ended_at }; }).filter(x => x.h > 0 && !(x.open && x.h > 12) && x.h < 14);   // 11-17 사장님 "14시간 이상은 빼" — 끝난 잠도 14시간 넘으면 끄는 걸 늦게 누른 기록으로 본다
+  const sleeps = logs.filter(l => l.kind === 'sleep').map(l => { const dt = l.detail || {}, a = new Date(l.at).getTime(), b = l.ended_at ? new Date(l.ended_at).getTime() : dt.pat ? new Date(dt.pat).getTime() : now; return { at: l.at, h: (b - a - (+dt.pms || 0)) / 36e5, open: !l.ended_at }; })   /* 12-07: 잠깐 깬 시간(detail.pms)은 뺀다 — 공유 링크는 서버가 잠 detail 을 안 줘서 전과 같다 */.filter(x => x.h > 0 && !(x.open && x.h > 12) && x.h < 14);   // 11-17 사장님 "14시간 이상은 빼" — 끝난 잠도 14시간 넘으면 끄는 걸 늦게 누른 기록으로 본다
   const ml = feeds.reduce((a, l) => a + (+(l.detail || {}).ml || 0), 0), sleepH = sleeps.reduce((a, x) => a + x.h, 0), longest = sleeps.slice().sort((a, b) => b.h - a.h)[0];
   const checks = (Array.isArray(d.checks) ? d.checks : Object.values(d.checks || {})).filter(c => c.done_on).sort((a, b) => a.done_on < b.done_on ? -1 : 1);
   const hm = h => { const m = Math.round(h * 60); return m % 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m / 60}시간`; };
@@ -724,7 +724,7 @@ async function start(d) {
   const cmP = d.api && pages.length ? (API = d.api, loadComments()) : null;   // 11-26: 앱에서는 댓글을 글꼴과 나란히 받는다(전에는 글꼴을 다 기다린 뒤에 받기 시작)
   await FONTS;
   if (!pages.length) {                                   // 아직 일기도 사진도 없는 책 — 표지만 보여 주고 열리지 않는다
-    drawCover(); coverLayout(); $('cv-st').textContent = SHARE ? '아직 빈 책이에요' : '다이어리에 첫 일기를 쓰면 여기에 쌓여요'; cbook.disabled = true; vb.setAttribute('inert', '');
+    drawCover(); coverLayout(); $('cv-st').textContent = SHARE ? '아직 빈 책이에요' : '기특일기에 첫 일기를 쓰면 여기에 쌓여요'; cbook.disabled = true; vb.setAttribute('inert', '');
     await coverImgs(); reveal();
     window.__book = { pages, get closed() { return true; }, get idx() { return 0; } }; return;
   }
