@@ -1179,6 +1179,10 @@ const dur = (a, b) => { const m = Math.max(0, Math.round((new Date(b || Date.now
 // wakeMax 를 넘기면 깬 시각(pat)에 끝난 잠으로 조용히 닫는다 — 묻는 창 없음. 그 뒤 '잠듦'은 새 기록
 // 이어 붙이는 시간: 낮잠 30분 · 밤잠 60분. 신생아~3개월이 한 번 깨어 노는 시간이 45~90분이라, 낮잠을 그보다 짧게 잡아야 서로 다른 낮잠이 안 붙는다. 밤엔 수유하고 다시 재우는 데 30~50분이 걸려 60분
 const wakeMax = l => (isNight(l) ? 60 : 30) * 60000;
+// 깬 뒤에 수유(재는 중인 수유도)·기저귀를 기록했으면 그건 '잠깐 깬 것'이 아니다 → 시간 안이어도 그 잠은 깬 시각에 끝, 다음 '잠듦'은 새 기록 (12-07 사장님). 체온·메모·한마디는 해당 없음
+// 기록할 때 닫는 게 아니라 '깬 시각 뒤에 수유·기저귀 기록이 있는가'로 본다 — 다른 폰에서 적어도 똑같이 된다. 한번 닫힌 잠은 그 기록을 지우거나 시각을 앞으로 고쳐도 다시 열지 않는다
+const slpCared = l => { const p = +new Date(l.detail.pat); return logs.some(x => (x.kind === 'feed' || x.kind === 'diaper') && +new Date(x.at) >= p); };
+const slpOver = l => slpPaused(l) && (Date.now() - new Date(l.detail.pat) >= wakeMax(l) || slpCared(l));   // 방금 깸이지만 더는 이어 붙일 수 없는 잠 — 닫힌 잠으로 보고, 곧 조용히 닫는다
 const slpWk = l => { const w = l.detail && l.detail.wk; return Array.isArray(w) ? w : []; };
 const slpPaused = l => l.kind === 'sleep' && !l.ended_at && !!(l.detail && l.detail.pat);
 const slpEnd = (l, now) => l.ended_at ? +new Date(l.ended_at) : slpPaused(l) ? +new Date(l.detail.pat) : (now || Date.now());   // 잔 구간의 끝: 깬 시각 · 잠깐 깬 시각 · 지금
@@ -2240,10 +2244,10 @@ function render() {
   $('st-feed-k').textContent = fOn ? (fPz ? '수유 쉬는 중' : '수유 중') : '마지막 수유';
   $('st-feed').innerHTML = fOn ? `${feedLiveName(fOn)}<small>${fMin}</small>` : lastFeed ? `${hhmm(lastFeed.at)}<small>${ago(lastFeed.at)}</small>` : '아직 없음';
   { const qf = $('q-feed'), on = !!fOn && day === today; qf.classList.toggle('on', on); qf.classList.toggle('pz', on && fPz); qf.querySelector('.k').textContent = on ? (fPz ? '수유 쉬는 중' : '수유 중') : '수유'; qf.querySelector('.s').textContent = on ? `${feedLiveName(fOn).replace(/^모유 /, '')} · ${fMin}${fPz ? '' : ' 째'}` : '분유 · 모유 · 유축'; }   // 버튼은 좁아서 모유는 '오른쪽 · 12분 째'만
-  const open = sorted.find(l => l.kind === 'sleep' && !l.ended_at);
+  const open = sorted.find(l => l.kind === 'sleep' && !l.ended_at && !slpOver(l));   // 이어 붙일 수 없게 된 잠은 서버에 닫히기 전에도 끝난 잠으로 그린다 (12-07)
   slpSettle();
   const oPz = !!open && slpPaused(open), oT = open ? durMs(slpMs(open)) : '';   // 잠깐 깬 시간은 빼고 센다 (12-07)
-  $('st-sleep').innerHTML = open ? (oPz ? `${hhmm(open.detail.pat)} 깸<small>${ago(open.detail.pat)} · 다시 잠들면 이어져요</small>` : `자는 중<small>${oT}</small>`) : (() => { const s = [...sorted].reverse().find(l => l.kind === 'sleep' && l.ended_at); return s ? `${hhmm(s.ended_at)} 깸<small>${ago(s.ended_at)}</small>` : '아직 없음'; })();
+  $('st-sleep').innerHTML = open ? (oPz ? `${hhmm(open.detail.pat)} 깸<small>${ago(open.detail.pat)} · 다시 잠들면 이어져요</small>` : `자는 중<small>${oT}</small>`) : (() => { const s = [...sorted].reverse().find(l => l.kind === 'sleep' && (l.ended_at || slpPaused(l))); return s ? `${hhmm(slpEnd(s))} 깸<small>${ago(slpEnd(s))}</small>` : '아직 없음'; })();
   $('st-sleep-k').textContent = open ? slpName(open) : '잠';   // 자는 중이면 꼬리표가 밤잠·낮잠
   const qs = $('q-sleep'); qs.classList.toggle('on', !!open && !oPz); qs.classList.toggle('re', oPz);   // 방금 깸 = 스위치는 꺼지고(안 자는 중) 글만 '다시 잠듦'
   qs.querySelector('.k').textContent = open ? (oPz ? '다시 잠듦' : '지금 깸') : '잠듦'; qs.querySelector('.s').textContent = open ? (oPz ? '같은 잠 이어서' : oT + ' 째') : '지금부터';   // 스위치가 '자는 중'을 보여 줘서 글은 시간만 (10-22)
@@ -2673,7 +2677,7 @@ document.querySelector('.quick').addEventListener('click', async e => {
     // 실패해도 조용히 멈추지 않게 (v0.25: 배우자가 누른 잠을 '지금 깸' 하면 서버 규칙에 막혀 먹통처럼 보였음)
     let open = logs.find(l => l.kind === 'sleep' && !l.ended_at);
     try {
-      if (open && slpPaused(open) && Date.now() - new Date(open.detail.pat) >= wakeMax(open)) { await slpClose(open); open = null; }   // 이어 붙일 시간이 지났다 → 그 잠은 닫고 새 잠
+      if (open && slpOver(open)) { if (!_slpSettled.has(open.id)) { _slpSettled.add(open.id); await slpClose(open); } open = null; }   // 이어 붙일 시간이 지났거나, 깬 뒤 수유·기저귀를 했다 → 그 잠은 닫고 새 잠 (닫는 쓰기는 한 번만)
       if (open) {   // 깸 = 바로 닫지 않고 '방금 깸'으로. 그 사이 다시 누르면 같은 잠이 이어진다 (12-07). 1분도 안 돼 다시 누르면 깬 적 없던 것으로
         const now = Date.now(), d = { ...(open.detail || {}) }, t = durMs(slpMs(open)), re = !!d.pat;
         if (re) { const a = +new Date(d.pat); if (now - a >= 60000) { d.wk = [...slpWk(open), [a, now]]; d.pms = d.wk.reduce((x, [p, q]) => x + (q - p), 0); } delete d.pat; }
@@ -2690,8 +2694,8 @@ document.querySelector('.quick').addEventListener('click', async e => {
 $('st-feed-chip').onclick = () => { const o = logs.find(feedOn); if (o) openFeedLive(o); };   // 수유 중 줄을 누르면 재는 창 (잠과 같게)
 const slpClose = l => { const d = { ...l.detail }, end = d.pat; delete d.pat; return db.updLog(l.id, { ended_at: end, detail: d }); };   // 깬 시각에 끝난 잠으로
 const _slpSettled = new Set();
-function slpSettle() {   // 깬 채로 wakeMax 를 넘긴 잠은 조용히 닫는다 (어느 폰이 먼저 하든 같은 값)
-  for (const l of logs) if (slpPaused(l) && Date.now() - new Date(l.detail.pat) >= wakeMax(l) && !_slpSettled.has(l.id)) {
+function slpSettle() {   // 깬 채로 wakeMax 를 넘겼거나 깬 뒤 수유·기저귀를 한 잠은 조용히 닫는다 (어느 폰이 먼저 하든 같은 값)
+  for (const l of logs) if (slpOver(l) && !_slpSettled.has(l.id)) {
     _slpSettled.add(l.id); slpClose(l).then(() => render()).catch(() => setTimeout(() => _slpSettled.delete(l.id), 60000)); }
 }
 async function slpSplit(l) {   // 잘못 묶인 잠 되돌리기: 깬 구간마다 잘라 따로따로 잠으로. 첫 토막은 원래 기록(메모 · 쓴 사람 그대로), 나머지는 새 기록
@@ -2830,7 +2834,7 @@ function fillSettings() {
   $('set-nick').textContent = me.nickname; $('set-members').textContent = Object.values(nickById).join(', ');
   charGrid($('char-seg'), charOf(me.id), false, true); _charKeep = false;   // 11-20 사장님 "설정화면도 해줘야지" — 설정도 여자·남자 나눠 아래로
 }
-const VER = 'v1.35 · 12-07';
+const VER = 'v1.36 · 12-07';
 $('ver').textContent = '기특일기 ' + VER;
 $('reload-ver').textContent = VER.split(' · ')[0];
 // ── 새 판 자동 반영: 홈 화면 앱은 화면을 이어 쓰므로, 앞으로 올 때마다 서버의 VER를 보고 다르면 새로고침
