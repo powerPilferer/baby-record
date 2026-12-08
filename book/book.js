@@ -758,8 +758,8 @@ const sbPost = async (path, body) => { const r = await fetch(SB_URL + path, { me
 const shareSrv = {
   get: tok => sbPost('/rest/v1/rpc/book_share_get', { tok }),
   say: (tok, d, nm, tx) => sbPost('/rest/v1/rpc/book_share_say', { tok, d, nm, tx }),   // 손님 한마디 — 토큰 확인·글자 수·연달아 쓰기·하루 총량은 서버가 본다
-  sign: async paths => { const out = {}; if (!paths.length) return out;
-    try { (await sbPost('/storage/v1/object/sign/diary-photos', { expiresIn: SHARE_SIGN_S, paths })).forEach(r => { if (r.signedURL && !r.error) out[r.path] = SB_URL + '/storage/v1' + r.signedURL; }); } catch (_) {}   // 서명이 안 되면 책은 글만으로 열린다
+  sign: async (paths, tok) => { const out = {}; if (!paths.length) return out;   // 12-08: 저장소 직접 서명 → 서버 함수 book-sign(토큰 확인·책에 실린 사진만). 서버함수/book-sign/index.ts
+    try { (await sbPost('/functions/v1/book-sign', { tok, paths })).forEach(r => { if (r.signedURL && !r.error) out[r.path] = SB_URL + '/storage/v1' + r.signedURL; }); } catch (_) {}   // 서명이 안 되면 책은 글만으로 열린다
     return out; },
 };
 function shareOff(kind) {                                // 꺼진 링크 · 못 불러온 책 — 책상 위에 덮인 책 한 권과 두 줄
@@ -774,7 +774,7 @@ async function shareStart() {
   if (Q.has('mock')) { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'share-mock.js?v=' + Date.now(); sc.onload = ok; sc.onerror = () => no(new Error('mock')); document.head.appendChild(sc); }); srv = window.__shareMock; }
   let d; try { d = await srv.get(SHARE); } catch (_) { return shareOff('fail'); }
   if (!d || !d.baby) return shareOff('off');
-  const tp = x => x.replace(/\.jpg$/, '.t.jpg'), paths = (d.days || []).filter(x => x.photo).flatMap(x => [x.photo, tp(x.photo)]), urls = await srv.sign(paths);
+  const tp = x => x.replace(/\.jpg$/, '.t.jpg'), paths = (d.days || []).filter(x => x.photo).flatMap(x => [x.photo, tp(x.photo)]), urls = await srv.sign(paths, SHARE);
   const days = (d.days || []).map(x => ({ day: x.day, diary: x.diary || '', sticker: x.sticker || '', photo: !!x.photo && !!urls[x.photo], url: x.photo ? urls[x.photo] || '' : '', thumb: x.photo ? urls[tp(x.photo)] || urls[x.photo] || '' : '' })).filter(x => x.diary.trim() || x.photo);
   const members = (d.faces || []).map((f, i) => ({ id: 'f' + (f.k != null ? f.k : i), name: f.n || '가족', img: faceOf(f) }));   // 표지는 앞 다섯만 쓴다(drawCover). 이름은 '모두에게' 댓글 옆에 보인다
   const row = c => c.name != null ? { id: c.id, day: c.day, guest: c.name, text: c.text, created_at: c.created_at } : { id: c.id, day: c.day, user_id: 'f' + c.k, text: c.text, created_at: c.created_at };   // 손님 댓글 / 가족이 모두에게 쓴 댓글
