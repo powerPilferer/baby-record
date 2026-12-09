@@ -490,12 +490,13 @@
   .stat-card .sub .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2.5px; background: var(--sleep); opacity: .9; margin-right: 5px; }
   .stat-card .sub .sw.nap { background: var(--nap); opacity: 1; }
   .stat-card svg { width: 100%; height: auto; display: block; }
-  /* 11-27 통계 막대를 옆으로 밀어 지난 날 보기 — 세 카드를 한 통(.sx)에 넣어 같이 민다(날짜가 늘 같은 세로줄). 카드 틀·제목·평균은 제자리(sticky), 막대 띠만 흐른다.
+  /* 11-27 통계 막대를 옆으로 밀어 지난 날 보기 — 카드 틀·제목·평균은 제자리(sticky), 막대 띠만 흐른다. 12-08: 카드마다 통(.sx)을 따로 — 수유·잠·기저귀를 각자 민다(처음엔 한 통에 넣어 셋이 같이 밀렸다).
      폭은 전부 통 폭(100cqw)에서 계산 — 자바스크립트로 재지 않는다. 손가락을 따라 흐르고 관성으로 가다 선다 — 어디에도 맞춰 세우지 않는다(scroll-snap 은 하루 단위로만 걸어도 크롬에서 플릭 거리가 절반으로 죽는다: 220px 플릭 413 → 235px). */
-  .sx { overflow-x: auto; overflow-y: hidden; container-type: inline-size; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sx { margin-bottom: 12px; border-radius: 16px; overflow-x: auto; overflow-y: hidden; container-type: inline-size; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .sx::-webkit-scrollbar { display: none; }
+  #stats { display: flow-root; }   /* 마지막 카드의 아래 여백(12px)을 통계 묶음 안에 둔다 — 밖으로 새면 그 아래 앨범 카드가 4px 올라온다 */
   .sx-track { position: relative; width: max-content; }
-  .sx .stat-card { display: grid; grid-template-columns: auto; padding: 0; background: none; }
+  .sx .stat-card { display: grid; grid-template-columns: auto; padding: 0; margin: 0; background: none; }
   .sx .stat-card > * { grid-column: 1; }
   .sx-bg, .sx-frame { grid-row: 1 / 3; position: sticky; left: 0; width: 100cqw; border-radius: 16px; pointer-events: none; }
   .sx-bg { background: var(--card); }
@@ -1179,9 +1180,14 @@ const dur = (a, b) => { const m = Math.max(0, Math.round((new Date(b || Date.now
 // wakeMax 를 넘기면 깬 시각(pat)에 끝난 잠으로 조용히 닫는다 — 묻는 창 없음. 그 뒤 '잠듦'은 새 기록
 // 이어 붙이는 시간: 낮잠 30분 · 밤잠 60분. 신생아~3개월이 한 번 깨어 노는 시간이 45~90분이라, 낮잠을 그보다 짧게 잡아야 서로 다른 낮잠이 안 붙는다. 밤엔 수유하고 다시 재우는 데 30~50분이 걸려 60분
 const wakeMax = l => (isNight(l) ? 60 : 30) * 60000;
-// 깬 뒤에 수유(재는 중인 수유도)·기저귀를 기록했으면 그건 '잠깐 깬 것'이 아니다 → 시간 안이어도 그 잠은 깬 시각에 끝, 다음 '잠듦'은 새 기록 (12-07 사장님). 체온·메모·한마디는 해당 없음
-// 기록할 때 닫는 게 아니라 '깬 시각 뒤에 수유·기저귀 기록이 있는가'로 본다 — 다른 폰에서 적어도 똑같이 된다. 한번 닫힌 잠은 그 기록을 지우거나 시각을 앞으로 고쳐도 다시 열지 않는다
-const slpCared = l => { const p = +new Date(l.detail.pat); return logs.some(x => (x.kind === 'feed' || x.kind === 'diaper') && +new Date(x.at) >= p); };
+// 깬 뒤에 수유를 했으면 그건 '잠깐 깬 것'이 아니다 → 시간 안이어도 그 잠은 깬 시각에 끝, 다음 '잠듦'은 새 기록 (12-07 사장님). 기저귀·체온·메모·한마디는 해당 없음
+// 12-09 사장님 "근데 생각해보면 기저귀는 갈고 바로 재울수도있긴 하네" → 수유만 리셋. 깬 뒤 기저귀만 적고 30/60분 안에 다시 잠들면 같은 잠으로 이어진다
+// 기록할 때 닫는 게 아니라 '깬 뒤의 수유 기록이 있는가'로 본다 — 다른 폰에서 적어도 똑같이 된다. 한번 닫힌 잠은 그 기록을 지우거나 시각을 앞으로 고쳐도 다시 열지 않는다
+// 12-09 사장님 "마지막에 잠깸 눌렀더니 수유를 마쳐도 리셋이 안되더라고": 초까지 견줘서 놓친 경우를 넣는다
+//  ① 깰 때 이미 재고 있던 수유 · 깬 뒤에 끝난 수유 (시작 시각은 깸보다 앞이라 at 만 보면 안 잡힌다)  ② 깸과 같은 분(分)에 적은 수유 (기록 창은 분 단위라 03:20:40 에 깨고 바로 적으면 03:20:00 = 깸보다 앞)
+// 그래서 깬 '분'의 0초부터 센다. 깸보다 앞 분으로 적은 수유(어제 것을 뒤늦게 등)는 지금처럼 해당 없음
+const slpCared = l => { const p = +new Date(l.detail.pat), pm = p - p % 60000;
+  return logs.some(x => x.kind === 'feed' && (+new Date(x.at) >= pm || feedOn(x) || (!!x.ended_at && +new Date(x.ended_at) >= pm))); };
 const slpOver = l => slpPaused(l) && (Date.now() - new Date(l.detail.pat) >= wakeMax(l) || slpCared(l));   // 방금 깸이지만 더는 이어 붙일 수 없는 잠 — 닫힌 잠으로 보고, 곧 조용히 닫는다
 const slpWk = l => { const w = l.detail && l.detail.wk; return Array.isArray(w) ? w : []; };
 const slpPaused = l => l.kind === 'sleep' && !l.ended_at && !!(l.detail && l.detail.pat);
@@ -1637,7 +1643,7 @@ $('phview').addEventListener('touchmove', e => e.preventDefault(), { passive: fa
 
 // ── 통계: 7/30일 막대 (인라인 SVG). 11-27: 맨 처음 기록한 날부터 오늘까지 한 띠로 그리고 옆으로 밀어 본다 — 처음엔 오늘이 오른쪽 끝
 let statRange = +(localStorage.getItem('bb-stat') || 7);
-let statOff = 0;                                                  // 지금 보이는 창의 오른쪽 끝이 오늘에서 며칠 전인가 (0 = 오늘). 탭에 들어오거나 7일/30일을 누르면 0
+let statOff = {};                                                 // 카드마다(feed·sleep·diaper) 지금 보이는 창의 오른쪽 끝이 오늘에서 며칠 전인가 (없으면 0 = 오늘). 탭에 들어오거나 7일/30일을 누르면 비운다. 12-08: 카드마다 따로
 let statHist = null, statHistFor = null, _statHistBusy = false;   // 30일보다 오래된 기록(가벼운 칸만) — 통계를 처음 열 때 한 번 받는다. 앱이 들고 있는 logs 는 최근 30일뿐
 let _st = null;                                                   // 지금 그려진 띠의 날짜·누적합 (밀 때 평균만 다시 센다)
 function bars(series, color, fmt, n) {                            // series: [{label, v, top}] 전체 날 · n = 한 화면에 보이는 날 수. top 이 있으면 막대 윗부분(top 만큼)을 옅은 색으로 쌓는다(잠 카드: 아래 밤잠·위 낮잠)
@@ -1690,36 +1696,35 @@ function renderStats() {
   daysArr.forEach((d, i) => { const p = per[d]; for (const k of ['feed', 'ml', 'slp', 'nap', 'pee', 'poo', 'fms', 'fn']) acc[k][i + 1] = acc[k][i] + p[k];
     acc.on[i + 1] = acc.on[i] + (p.feed || p.pee || p.slp ? 1 : 0); acc.fon[i + 1] = acc.fon[i] + (p.fn ? 1 : 0); });
   _st = { n, N, days: daysArr, acc };
-  statOff = Math.max(0, Math.min(N - n, statOff));
   const head = (t, sub) => `<i class="sx-bg"></i><div class="sx-head"><h3>${t}<span class="per" data-s="per"></span></h3><div class="sub">${sub}</div></div>`, B = k => `<b data-s="${k}"></b>`;
   const fLine = acc.fn[N] ? `<br>수유 시간 하루 ${B('fd')} · 한 번 평균 ${B('f1')}` : '';   // 수유 시간 줄은 전체에 한 번이라도 있으면 늘 둔다(밀 때 카드 높이가 안 바뀌게)
-  const html = `<div class="sx"><div class="sx-track">
-    <div class="stat-card feed">${head('수유량', `하루 평균 ${B('ml')} · ${B('fc')}${fLine}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].ml })), 'var(--feed)', v => v, n)}<i class="sx-frame"></i></div>
-    <div class="stat-card sleep">${head('잠', `하루 평균 ${B('sl')}<br><i class="sw"></i>밤잠 ${B('sn')} · <i class="sw nap"></i>낮잠 ${B('sp')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: Math.round(per[d].slp / 360000) / 10, top: per[d].nap / 3600000 })), 'var(--sleep)', v => v + 'h', n)}<i class="sx-frame"></i></div>
-    <div class="stat-card diaper">${head('기저귀', `하루 평균 소변 ${B('pe')} · 대변 ${B('po')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].pee + per[d].poo })), 'var(--diaper)', v => v, n)}<i class="sx-frame"></i></div></div></div>`;
+  const card = (k, inner) => `<div class="sx" data-k="${k}"><div class="sx-track"><div class="stat-card ${k}">${inner}<i class="sx-frame"></i></div></div></div>`;   // 카드 하나 = 통 하나
+  const html = card('feed', `${head('수유량', `하루 평균 ${B('ml')} · ${B('fc')}${fLine}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].ml })), 'var(--feed)', v => v, n)}`)
+    + card('sleep', `${head('잠', `하루 평균 ${B('sl')}<br><i class="sw"></i>밤잠 ${B('sn')} · <i class="sw nap"></i>낮잠 ${B('sp')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: Math.round(per[d].slp / 360000) / 10, top: per[d].nap / 3600000 })), 'var(--sleep)', v => v + 'h', n)}`)
+    + card('diaper', `${head('기저귀', `하루 평균 소변 ${B('pe')} · 대변 ${B('po')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].pee + per[d].poo })), 'var(--diaper)', v => v, n)}`);
   const box = $('stats');
   if (box._h !== html || !box.firstElementChild) {   // 바뀐 게 없으면(자동 동기화) 건드리지 않는다 — 밀고 있는 손을 끊지 않게
-    box.innerHTML = html; box._h = html; box.firstElementChild.addEventListener('scroll', statScroll, { passive: true });
+    box.innerHTML = html; box._h = html; for (const sx of box.children) sx.addEventListener('scroll', statScroll, { passive: true });
   }
-  const sx = box.firstElementChild; if (statAt(sx) !== statOff) sx.scrollLeft = statPitch(sx) * (N - n - statOff);   // 새로 그렸거나, 다른 탭에 다녀와 자리가 풀렸을 때만 맞춘다
-  statSum();
+  for (const sx of box.children) { const k = sx.dataset.k, off = statOff[k] = Math.max(0, Math.min(N - n, statOff[k] || 0));
+    if (statAt(sx) !== off) sx.scrollLeft = statPitch(sx) * (N - n - off);   // 새로 그렸거나, 다른 탭에 다녀와 자리가 풀렸을 때만 맞춘다
+    statSum(sx); }
 }
 const statPitch = sx => (sx.clientWidth - 32) / _st.n;            // 하루 한 칸의 화면 폭
 const statAt = sx => sx.scrollWidth <= sx.clientWidth && _st.N > _st.n ? -1 : Math.max(0, Math.min(_st.N - _st.n, Math.round((sx.scrollWidth - sx.clientWidth - sx.scrollLeft) / statPitch(sx))));   // 지금 자리 = 오늘에서 며칠 전 (-1 = 아직 화면에 없음)
-let _statT = 0;
 function statScroll(e) {                                          // 미는 동안: 창이 하루 넘어가면 기간 글자는 바로, 평균은 0.11초 동안 더 안 넘어가면(= 느려졌으면) 바꾼다 — 빠르게 넘길 때 숫자가 깜빡이지 않게
   if (!_st) return; const sx = e.currentTarget, off = statAt(sx);
-  if (off < 0 || off === statOff) return;
-  statOff = off; statSum(true); sx.classList.add('moving');
-  clearTimeout(_statT); _statT = setTimeout(() => { statSum(); sx.classList.remove('moving'); }, 110);
+  if (off < 0 || off === statOff[sx.dataset.k]) return;
+  statOff[sx.dataset.k] = off; statSum(sx, true); sx.classList.add('moving');
+  clearTimeout(sx._t); sx._t = setTimeout(() => { statSum(sx); sx.classList.remove('moving'); }, 110);   // 타이머도 카드마다 — 한 카드의 관성이 도는 동안 다른 카드를 밀어도 서로 안 끊는다
 }
-function statSum(perOnly) {                                              // 평균은 '지금 보이는 n일' 기준 — 카드마다 그 기간을 작게 적는다
-  if (!_st) return; const { n, N, days, acc } = _st, b = N - statOff, a = b - n, sum = k => acc[k][b] - acc[k][a];
+function statSum(sx, perOnly) {                                          // 평균은 '그 카드에 지금 보이는 n일' 기준 — 카드마다 자기 기간을 제목 옆에 작게 적는다
+  if (!_st) return; const { n, N, days, acc } = _st, b = N - (statOff[sx.dataset.k] || 0), a = b - n, sum = k => acc[k][b] - acc[k][a];
   const on = sum('on') || 1, fN = sum('fn'), fDays = sum('fon') || 1, h = ms => (ms / on / 3600000).toFixed(1) + '시간', md = d => +d.slice(5, 7) + '.' + +d.slice(8);
   const v = { per: md(days[a]) + '~' + md(days[b - 1]), ml: Math.round(sum('ml') / on) + 'ml', fc: (sum('feed') / on).toFixed(1) + '회',
     fd: fN ? minTxt(Math.round(sum('fms') / fDays / 60000)) : '–', f1: fN ? minTxt(Math.max(1, Math.round(sum('fms') / fN / 60000))) : '–',   // 수유 시간: 시간이 적힌 수유·그런 날만으로 평균 (옛 기록엔 시간이 없다)
     sl: h(sum('slp')), sn: h(sum('slp') - sum('nap')), sp: h(sum('nap')), pe: (sum('pee') / on).toFixed(1), po: (sum('poo') / on).toFixed(1) };
-  for (const el of $('stats').querySelectorAll(perOnly ? '[data-s="per"]' : '[data-s]')) { const t = v[el.dataset.s]; if (el.textContent !== t) el.textContent = t; }
+  for (const el of sx.querySelectorAll(perOnly ? '[data-s="per"]' : '[data-s]')) { const t = v[el.dataset.s]; if (el.textContent !== t) el.textContent = t; }
 }
 // ═══ 성장곡선 (v0.10) — 몸무게·키·머리둘레 + WHO 기준 백분위 ═══
 // WHO Child Growth Standards 0~24개월 월별 LMS (CDC 배포 CSV에서 추출, 2026-09-28). 한국 2017 성장도표도 만 3세 미만은 WHO 기준.
@@ -2161,14 +2166,14 @@ function renderInfo() {
 }
 
 $('g-sub').onclick = e => { const b = e.target.closest('button'); if (b) setGSub(b.dataset.v); };
-$('stat-range').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; statRange = +b.dataset.v; localStorage.setItem('bb-stat', statRange); statOff = 0; renderStats(); });
+$('stat-range').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; statRange = +b.dataset.v; localStorage.setItem('bb-stat', statRange); statOff = {}; renderStats(); });
 // 탭·설정은 관성 스크롤 중에도 먹게: iOS는 스크롤 중 첫 탭의 click을 삼키므로 touchend에서 직접 처리 (뒤따르는 click은 무시)
 let _tabHandled = 0;
 function goTab(id) {
   if (id === 's-home') { day = dstr(new Date()); show(id); render(); }
   else if (id === 's-diary') { ym = dstr(new Date()).slice(0, 7); show(id); renderDiary().then(toToday); }   // 들어오면 이번 달·오늘 칸으로 (10-18 사장님)
   else if (id === 's-growth') { show(id); renderGrowth(); setGSub(gSub); updPill(); }
-  else { statOff = 0; show(id); renderStats(); }
+  else { statOff = {}; show(id); renderStats(); }
   resync(10000);
 }
 $('tabs').addEventListener('touchend', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); _tabHandled = Date.now(); goTab(b.dataset.tab); }, { passive: false });
@@ -2293,7 +2298,7 @@ function render() {
   $('noteform').classList.toggle('hidden', day !== today);
   renderAlbumHome();   // 성장 앨범 카드 (11-11)
 }
-setInterval(() => { if (!$('s-home').classList.contains('hidden')) render(); }, 30000);
+setInterval(() => { rollDay(); if (!$('s-home').classList.contains('hidden')) render(); }, 30000);   // 화면을 켜 둔 채(수유 재는 동안 등) 자정을 넘기면 오늘을 보던 화면은 새 오늘로 (12-09). 일부러 지난 날을 보던 화면은 그대로
 document.addEventListener('visibilitychange', () => { const sh = $('sheet'); if (document.visibilityState === 'visible' && (!$('ft-clock') || sh.classList.contains('hidden'))) wakeOff(); });
 setInterval(() => { const sh = $('sheet'); if (_wl && (!$('ft-clock') || sh.classList.contains('hidden') || sh.classList.contains('closing'))) wakeOff(); }, 5000);   // 수유 창이 없는데 잠금이 남아 있으면 놓는다 (11-24 사장님 "팝업 닫고 메인에서도 안 꺼지네")
 
@@ -2671,13 +2676,14 @@ async function saveSheet() {
 document.querySelector('.quick').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const kind = b.dataset.kind;
+  if (rollDay()) render();   // 오늘을 보던 채 자정을 넘겼으면 먼저 새 오늘로 — 안 그러면 잠 버튼이 '지난 날 잠 적는 창'을 띄우고, 재는 중인 수유 창도 안 열린다 (12-09)
   if (kind === 'sleep' && day !== dstr(new Date())) return openSheet('sleep');   // 지난 날 화면에선 잠든·깬 시각을 적는 창 (11-06)
   if (kind === 'sleep') {
     if (saving) return; saving = true; setTimeout(() => saving = false, 1500);   // 잠 버튼 연타로 잠듦·깸이 연달아 찍히지 않게 (10-28)
     // 실패해도 조용히 멈추지 않게 (v0.25: 배우자가 누른 잠을 '지금 깸' 하면 서버 규칙에 막혀 먹통처럼 보였음)
     let open = logs.find(l => l.kind === 'sleep' && !l.ended_at);
     try {
-      if (open && slpOver(open)) { if (!_slpSettled.has(open.id)) { _slpSettled.add(open.id); await slpClose(open); } open = null; }   // 이어 붙일 시간이 지났거나, 깬 뒤 수유·기저귀를 했다 → 그 잠은 닫고 새 잠 (닫는 쓰기는 한 번만)
+      if (open && slpOver(open)) { if (!_slpSettled.has(open.id)) { _slpSettled.add(open.id); await slpClose(open); } open = null; }   // 이어 붙일 시간이 지났거나, 깬 뒤 수유를 했다 → 그 잠은 닫고 새 잠 (닫는 쓰기는 한 번만)
       if (open) {   // 깸 = 바로 닫지 않고 '방금 깸'으로. 그 사이 다시 누르면 같은 잠이 이어진다 (12-07). 1분도 안 돼 다시 누르면 깬 적 없던 것으로
         const now = Date.now(), d = { ...(open.detail || {}) }, t = durMs(slpMs(open)), re = !!d.pat;
         if (re) { const a = +new Date(d.pat); if (now - a >= 60000) { d.wk = [...slpWk(open), [a, now]]; d.pms = d.wk.reduce((x, [p, q]) => x + (q - p), 0); } delete d.pat; }
@@ -2694,7 +2700,7 @@ document.querySelector('.quick').addEventListener('click', async e => {
 $('st-feed-chip').onclick = () => { const o = logs.find(feedOn); if (o) openFeedLive(o); };   // 수유 중 줄을 누르면 재는 창 (잠과 같게)
 const slpClose = l => { const d = { ...l.detail }, end = d.pat; delete d.pat; return db.updLog(l.id, { ended_at: end, detail: d }); };   // 깬 시각에 끝난 잠으로
 const _slpSettled = new Set();
-function slpSettle() {   // 깬 채로 wakeMax 를 넘겼거나 깬 뒤 수유·기저귀를 한 잠은 조용히 닫는다 (어느 폰이 먼저 하든 같은 값)
+function slpSettle() {   // 깬 채로 wakeMax 를 넘겼거나 깬 뒤 수유를 한 잠은 조용히 닫는다 (어느 폰이 먼저 하든 같은 값)
   for (const l of logs) if (slpOver(l) && !_slpSettled.has(l.id)) {
     _slpSettled.add(l.id); slpClose(l).then(() => render()).catch(() => setTimeout(() => _slpSettled.delete(l.id), 60000)); }
 }
@@ -2834,7 +2840,7 @@ function fillSettings() {
   $('set-nick').textContent = me.nickname; $('set-members').textContent = Object.values(nickById).join(', ');
   charGrid($('char-seg'), charOf(me.id), false, true); _charKeep = false;   // 11-20 사장님 "설정화면도 해줘야지" — 설정도 여자·남자 나눠 아래로
 }
-const VER = 'v1.37 · 12-08';
+const VER = 'v1.38 · 12-09';
 $('ver').textContent = '기특일기 ' + VER;
 $('reload-ver').textContent = VER.split(' · ')[0];
 // ── 새 판 자동 반영: 홈 화면 앱은 화면을 이어 쓰므로, 앞으로 올 때마다 서버의 VER를 보고 다르면 새로고침
