@@ -368,7 +368,7 @@ function formSet() {
   const inp = $('cm-input'), pb = $('cm-pub'), me = $('cm-me');
   if (SHARE) { if (me) { me.classList.toggle('none', !gname); me.innerHTML = gname ? esc([...gname][0]) : '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 13.6c.7-2.6 2.7-3.9 5.2-3.9s4.5 1.3 5.2 3.9"/></svg>이름'; me.setAttribute('aria-label', gname ? `이름 고치기 — 지금 ${gname}` : '이름 적기'); me.hidden = nameOpen; }
     $('cm-name').hidden = !nameOpen; $('cm-tip').hidden = !(nameOpen && namePend); inp.placeholder = '한마디 남기기'; return; }
-  const can = !!(API && API.pub) && cmOk; pb.hidden = !can; if (!can) pubOn = false;
+  const can = !!(API && API.pub) && cmOk; pb.hidden = !can; if (!can) pubOn = false; { const fm = pb.closest('.cm-form'); if (fm) fm.classList.toggle('hs-pub', can); }
   pb.classList.toggle('on', pubOn); pb.setAttribute('aria-checked', pubOn); pb.querySelector('span').textContent = pubOn ? '모두에게' : '가족만';
   inp.placeholder = pubOn ? '모두에게 한마디' : can ? '한마디 남기기' : '이 날에 한마디 남기기';   // 스위치가 붙으면 칸이 좁아져(375 폭에서 155px) 글을 줄인다
 }
@@ -582,6 +582,16 @@ document.body.classList.add('flat');                  // 속지 그늘 덜어낸
 // 표지 색 세 가지 — ?cover=green(기본)|navy|brick. [표지, 책등, 표지 안쪽 면, 고무 밴드]
 const COVERS = { green: ['#2f6b5c', '#27594d', '#e2eee9', '#f3c85a'], navy: ['#34477f', '#2b3b6b', '#e2e7f3', '#ee9c8f'], brick: ['#a5503f', '#8c4335', '#f6e5df', '#f3c85a'] };
 { const c = COVERS[Q.get('cover')] || COVERS.green; ['--cv', '--cv-d', '--cv-in', '--band'].forEach((k, i) => document.documentElement.style.setProperty(k, c[i])); }
+// 12-10 옛 사파리 대체 경로 — 기능이 있는 폰에서는 둘 다 건너뛴다.
+// ① color-mix()(iOS 16.2+) 가 없으면 표지 색을 섞은 값을 여기서 계산해 --mx-* 로 넣는다 (book.css 가 color-mix 줄 앞줄에서 읽는다)
+// ② dvh(iOS 15.4+) 가 없으면 실제 창 높이를 --vh 로 넣는다 (100vh 는 사파리 탭에서 주소창 뒤까지라 댓글 칸이 가려진다)
+try { const S = document.documentElement.style, sup = (p, v) => !!(window.CSS && CSS.supports && CSS.supports(p, v));
+  if (!sup('color', 'color-mix(in srgb, red 50%, blue)')) { const h = x => { x = x.trim().slice(1); if (x.length === 3) x = x.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(x.substr(i, 2), 16)); },
+      mx = (a, p, b) => { a = h(a); b = h(b); return 'rgb(' + a.map((v, i) => Math.round(v * p + b[i] * (1 - p))).join(', ') + ')'; }, al = (a, p) => 'rgba(' + h(a).join(', ') + ', ' + p + ')';
+    const cv = S.getPropertyValue('--cv'), cd = S.getPropertyValue('--cv-d');
+    if (/^\s*#[0-9a-f]{3}([0-9a-f]{3})?\s*$/i.test(cv) && /^\s*#[0-9a-f]{3}([0-9a-f]{3})?\s*$/i.test(cd)) { S.setProperty('--mx-edge', mx(cv, .62, '#d9c7a6')); S.setProperty('--mx-deb', mx(cd, .52, '#3b1f2a')); S.setProperty('--mx-logo', mx(cd, .8, '#1d3a7a')); S.setProperty('--mx-cv50', al(cv, .5)); S.setProperty('--mx-cvd50', al(cd, .5)); } }
+  if (!sup('height', '100dvh')) { const f = () => S.setProperty('--vh', innerHeight + 'px'); f(); addEventListener('resize', f); addEventListener('orientationchange', () => setTimeout(f, 300)); }
+} catch (e) {}
 
 /* ── 덤 장: 사진첩 · 숫자 · 성장 (11-17) ─────────────────────────────
    매일 일기가 주인공이고, 이 장들은 책갈피로 찾아 들어가는 덤. 같은 펼친 책 안에 그리고 같은 넘김으로 넘긴다.
@@ -720,7 +730,7 @@ async function start(d) {
   if (SHARE) { const im = $('cm-form').querySelector('img'), bt = document.createElement('button'); bt.type = 'button'; bt.id = 'cm-me'; bt.className = 'gface'; im.replaceWith(bt); bt.addEventListener('click', nameShow); }   // 손님: 얼굴 자리에 '이름' 알약 / 이름 첫 글자 — 누르면 그 자리에서 이름 적기·고치기
   else { const im = $('cm-form').querySelector('img'), w = who(ME); im.src = w.img; im.alt = w.name; }   // 댓글 입력칸 옆 얼굴 = 내가 고른 캐릭터
   pages = d.days.filter(x => x.diary || x.photo).sort((a, b) => a.day < b.day ? -1 : 1).map(model);
-  { const n = [...baby.name].length; $('ttl').textContent = baby.name; $('ttl-h').className = n > 7 ? 'xlong' : n > 4 ? 'long' : ''; document.title = `${baby.name}의 성장앨범`; }
+  { const n = [...baby.name].length; $('ttl').textContent = baby.name; $('ttl-h').className = n > 7 ? 'xlong' : n > 4 ? 'long' : ''; { const tp = $('ttl-h').closest('.top'); if (tp) tp.classList.toggle('hs-xlong', n > 7); } document.title = `${baby.name}의 성장앨범`; }
   const cmP = d.api && pages.length ? (API = d.api, loadComments()) : null;   // 11-26: 앱에서는 댓글을 글꼴과 나란히 받는다(전에는 글꼴을 다 기다린 뒤에 받기 시작)
   await FONTS;
   if (!pages.length) {                                   // 아직 일기도 사진도 없는 책 — 표지만 보여 주고 열리지 않는다

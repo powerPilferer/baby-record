@@ -32,7 +32,7 @@
   html, body { margin: 0; background: var(--bg); color: var(--fg);
     font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif; font-size: 17px; line-height: 1.35;
     letter-spacing: -.015em; }
-  body { padding-top: var(--sat); min-height: 100dvh; overscroll-behavior-y: none; }
+  body { padding-top: var(--sat); min-height: 100vh; min-height: 100dvh; overscroll-behavior-y: none; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }   /* 빠른 두 번 탭이 확대로 먹히지 않게 */
   html, body, * { touch-action: manipulation; }
@@ -57,7 +57,7 @@
   .onb { padding: 14vh 0 40px; max-width: 360px; margin: 0 auto; }
   #s-login .onb { text-align: center; padding-top: 18vh; }
   #s-setup.screen { padding-bottom: 0; }
-  #s-setup .onb { padding: calc(var(--sat, 0px) + 24px) 0 calc(var(--sab, 0px) + 24px); min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }   /* 11-20 사장님 "다른 화면과 같이 중앙정렬" — 첫 설정만 화면 아래 패딩 없이 정가운데 — 첫 설정 내용을 화면 세로 가운데에, 길면 위에서부터 스크롤 */   /* 첫 설정(이름·캐릭터 / 만들기·합류): 큰 화면은 전처럼 14vh, 화면이 낮을수록 위 여백을 줄여 내용을 올린다 (11-18 사장님) */
+  #s-setup .onb { padding: calc(var(--sat, 0px) + 24px) 0 calc(var(--sab, 0px) + 24px); min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }   /* 11-20 사장님 "다른 화면과 같이 중앙정렬" — 첫 설정만 화면 아래 패딩 없이 정가운데 — 첫 설정 내용을 화면 세로 가운데에, 길면 위에서부터 스크롤 */   /* 첫 설정(이름·캐릭터 / 만들기·합류): 큰 화면은 전처럼 14vh, 화면이 낮을수록 위 여백을 줄여 내용을 올린다 (11-18 사장님) */
   .onb h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; letter-spacing: -.03em; }
   .onb > p, .onb > div > p:not(.msg) { color: var(--fg2); font-size: 15px; margin: 0 0 22px; }
   .family { display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
@@ -153,10 +153,11 @@
   :root:not([data-theme="light"]) #s-home .h-panel .noteform input { background: #1c1c22; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
   :root:not([data-theme="light"]) :is(#s-home .h-panel, .g-panel) :is(.card, .quick button, .status, .sum-pill, .stat-card) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
   html:has(#s-home:not(.hidden)), html:has(#s-home:not(.hidden)) body { background: var(--htop); }
+  html.hs-home, html.hs-home body { background: var(--htop); }   /* 12-10 :has() 없는 옛 사파리(iOS 15.0~15.3)용 — 클래스는 hasShim 이 단다. 아래 hs-* 도 같다 */
   #s-home.tabbed { padding-bottom: 0 !important; }
   #s-home header { display: contents; }   /* 헤더 상자를 없애야 프로필이 화면 전체에서 고정됨(헤더 안에선 헤더 끝에서 같이 올라감). 알약은 헤더 안 그대로 */
   #s-home .hero { position: sticky; top: calc(var(--sat) + 64px); z-index: 0; margin-top: 64px; padding-bottom: 28px !important; }
-  #s-home .h-panel { position: relative; z-index: 2; margin: 0 -16px; padding: 2px 16px calc(112px + var(--sab)); min-height: 100dvh; background: var(--hpanel); border-radius: 30px 30px 0 0; border-top: 1px solid rgba(255,255,255,.06); box-shadow: 0 -10px 30px rgba(0,0,0,.35); }
+  #s-home .h-panel { position: relative; z-index: 2; margin: 0 -16px; padding: 2px 16px calc(112px + var(--sab)); min-height: 100vh; min-height: 100dvh; background: var(--hpanel); border-radius: 30px 30px 0 0; border-top: 1px solid rgba(255,255,255,.06); box-shadow: 0 -10px 30px rgba(0,0,0,.35); }
   :root[data-theme="light"] #s-home .h-panel { border-top-color: rgba(0,0,0,.03); box-shadow: 0 -8px 28px rgba(0,0,0,.06); }
   #s-home header .who { opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
   #s-home header .who.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -329,6 +330,7 @@
   .ai-head { display: flex; align-items: center; justify-content: space-between; }
   .ai-head h3 img { width: 28px; height: 28px; border-radius: 50%; }
   .sheet h3.grow:has(img)::before { display: none; }
+  .sheet h3.grow.hs-img::before { display: none; }
   .ai-new { padding: 6px 12px; border-radius: 999px; background: var(--card2); font-size: 13px; font-weight: 600; color: var(--fg2); }
   .ai-log { height: min(52vh, 440px); overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; margin: 0 -2px; overscroll-behavior: contain; scrollbar-width: none; }
   .ai-log::-webkit-scrollbar { display: none; }   /* 스크롤 중 내 말풍선 위에 뜨던 흰 스크롤바 숨김 (10-19) */
@@ -399,7 +401,7 @@
   .cal .d .m i.feed { --c: var(--feed); } .cal .d .m i.diaper { --c: var(--diaper); } .cal .d .m i.sleep { --c: var(--sleep); } .cal .d .m i.nt { --c: var(--ok); }
   .cal .d .stk { position: absolute; right: -4px; top: -8px; font-size: 30px; line-height: 1; filter: drop-shadow(0 1.5px 2px rgba(0,0,0,.35)); pointer-events: none; }
   /* 다이어리 하루 = 꽉 찬 공책 한 장 (10-13 사장님 "화면이 꽉차서 일기처럼… 옅은 공책의 라인… 펜 느낌의 감성적인 폰트… 중간중간 이모지") */
-  .dpage { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 60; display: flex; flex-direction: column; --paper: #fffdf6; --rule: rgba(70, 110, 190, .16); --ink: #45444d; --hand: "Poor Story";   /* 10-13 사장님 "푸어스토리로 하자" (펜 → 연필 느낌) */ background: var(--paper); padding-top: var(--sat); animation: dpIn .26s ease-out; }
+  .dpage { position: fixed; left: 0; right: 0; top: 0; height: 100%; height: 100dvh; z-index: 60; display: flex; flex-direction: column; --paper: #fffdf6; --rule: rgba(70, 110, 190, .16); --ink: #45444d; --hand: "Poor Story";   /* 10-13 사장님 "푸어스토리로 하자" (펜 → 연필 느낌) */ background: var(--paper); padding-top: var(--sat); animation: dpIn .26s ease-out; }
   :root:not([data-theme="light"]) .dpage { --paper: #19181d; --rule: rgba(255, 255, 255, .075); --ink: #dddce4; }
   @keyframes dpIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .dpage.hidden { display: none; }
@@ -412,6 +414,7 @@
   .dp-sub { font-size: 12.5px; color: var(--fg3); padding-bottom: 5px; }
   .dp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; display: flex; flex-direction: column; padding-bottom: calc(16px + var(--sab)); }   /* 날짜·사진·일기·이날의 기록이 한 장으로 같이 스크롤 (10-15 사장님 "일기 가장밑으로") */
   .dpage:has(.dp-text:focus) .dp-body { padding-bottom: 8px; }
+  html.no-has .dpage.hs-typing .dp-body { padding-bottom: 8px; }
   .dp-text { flex: 1 0 auto; min-height: 158px; overflow: hidden; width: 100%; border: 0; outline: none; resize: none; padding: 6px 26px 0; margin-top: 26px; color: var(--ink); background-color: transparent;
     font-family: var(--hand), cursive; font-size: 23px; line-height: 38px;
     background-image: var(--lines); background-size: 100% 152px; background-position: 0 6px; }
@@ -430,12 +433,14 @@
   .dp-share button::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22); transition: transform .16s cubic-bezier(.32,.72,0,1); }
   .dp-share.on { color: var(--fg); } .dp-share.on button { background: var(--ink); } .dp-share.on button::after { transform: translateX(18px); }
   .dpage:has(.dp-text:focus) .dp-share { display: none; }
+  html.no-has .dpage.hs-typing .dp-share { display: none; }
   .cal .d .n .hid { display: inline-flex; margin-left: 5px; vertical-align: 1px; opacity: .45; } .cal .d .n .hid svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }   /* 다이어리 칸: 공유에서 숨긴 날 = 날짜 옆 아주 작은 빗금 눈 */
   .dp-info em { font-style: normal; font-size: 11.5px; color: var(--fg3); width: 100%; margin-bottom: 1px; }
   .dp-info span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .dp-info span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--fg3)); }
   .dp-info b { color: var(--fg); font-weight: 600; }
   .dpage:has(.dp-text:focus) .dp-info { display: none; }
+  html.no-has .dpage.hs-typing .dp-info { display: none; }
   /* 주 1장 사진 (10-15 사장님 "주 한장으로 우선") — 공책에 테이프로 붙인 폴라로이드 */
   .dp-ph { margin: 16px 26px 0; align-self: flex-start; position: relative; padding: 8px 8px 22px; background: #fff; border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.12); transform: rotate(-2deg); }
   .dp-ph img { display: block; width: auto; height: auto; max-width: 210px; max-height: 210px; min-width: 120px; min-height: 96px; object-fit: cover; border-radius: 2px; }   /* 세로 168×210 · 가로 210×168 — 사진 모양 그대로 (11-12) */
@@ -446,6 +451,7 @@
   .dp-phadd small { color: var(--fg3); font-size: 12px; }
   .dp-phadd u { text-decoration: none; color: var(--ms); font-weight: 600; }
   .dpage:has(.dp-text:focus) :is(.dp-ph, .dp-phadd) { display: none; }
+  html.no-has .dpage.hs-typing :is(.dp-ph, .dp-phadd) { display: none; }
   /* 사진 크게 보기 (10-15 사장님 "클릭하면 크게 팝업") — 누르면 닫힘 */
   .phview { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(var(--sat) + 20px) 16px calc(var(--sab) + 20px); animation: pvIn .18s ease-out; }
   .phview.hidden { display: none; }
@@ -455,6 +461,7 @@
   .dp-ph img { cursor: zoom-in; }
   .cal .d .ph { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 7px; object-fit: cover; border: 2px solid var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.18); transform: rotate(4deg); }
   .dpage:not(:has(.dp-text:focus)) .dp-bar { display: none; }   /* 이모지 줄은 키보드 떠 있을 때만 (10-15 사장님) */
+  html.no-has .dpage:not(.hs-typing) .dp-bar { display: none; }
   .dp-top .go { margin-left: auto; padding: 0 14px; font-size: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .dp-top .go + .ok { margin-left: 0; }
   .dp-bar { display: flex; align-items: center; gap: 2px; padding: 4px 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 9%, var(--paper)); }   /* 키보드 뜰 때만 보이므로 아래 안전여백 없이 키보드에 딱 붙게, 공책보다 한 톤 진하게 (10-15 사장님) */
@@ -491,18 +498,18 @@
   .stat-card .sub .sw.nap { background: var(--nap); opacity: 1; }
   .stat-card svg { width: 100%; height: auto; display: block; }
   /* 11-27 통계 막대를 옆으로 밀어 지난 날 보기 — 카드 틀·제목·평균은 제자리(sticky), 막대 띠만 흐른다. 12-08: 카드마다 통(.sx)을 따로 — 수유·잠·기저귀를 각자 민다(처음엔 한 통에 넣어 셋이 같이 밀렸다).
-     폭은 전부 통 폭(100cqw)에서 계산 — 자바스크립트로 재지 않는다. 손가락을 따라 흐르고 관성으로 가다 선다 — 어디에도 맞춰 세우지 않는다(scroll-snap 은 하루 단위로만 걸어도 크롬에서 플릭 거리가 절반으로 죽는다: 220px 플릭 413 → 235px). */
+     폭은 전부 통 폭(100cqw)에서 계산 — 자바스크립트로 재지 않는다. (12-10: cqw 가 없는 옛 사파리 iOS 15 에서만 statFit 이 통 폭을 재서 --sxw 로 넣는다 — 있는 폰은 --sxw 가 비어 전과 같다) 손가락을 따라 흐르고 관성으로 가다 선다 — 어디에도 맞춰 세우지 않는다(scroll-snap 은 하루 단위로만 걸어도 크롬에서 플릭 거리가 절반으로 죽는다: 220px 플릭 413 → 235px). */
   .sx { margin-bottom: 12px; border-radius: 16px; overflow-x: auto; overflow-y: hidden; container-type: inline-size; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .sx::-webkit-scrollbar { display: none; }
   #stats { display: flow-root; }   /* 마지막 카드의 아래 여백(12px)을 통계 묶음 안에 둔다 — 밖으로 새면 그 아래 앨범 카드가 4px 올라온다 */
   .sx-track { position: relative; width: max-content; }
   .sx .stat-card { display: grid; grid-template-columns: auto; padding: 0; margin: 0; background: none; }
   .sx .stat-card > * { grid-column: 1; }
-  .sx-bg, .sx-frame { grid-row: 1 / 3; position: sticky; left: 0; width: 100cqw; border-radius: 16px; pointer-events: none; }
+  .sx-bg, .sx-frame { grid-row: 1 / 3; position: sticky; left: 0; width: var(--sxw, 100cqw); border-radius: 16px; pointer-events: none; }
   .sx-bg { background: var(--card); }
   .sx-frame { z-index: 2; box-shadow: inset 16px 0 0 var(--card), inset -16px 0 0 var(--card), 0 0 0 8px var(--bg); }   /* 옆 여백(16px)으로 나가는 막대를 덮고, 둥근 모서리 바깥은 바닥색으로 */
-  .sx-head { grid-row: 1; position: sticky; left: 16px; z-index: 1; width: calc(100cqw - 32px); padding-top: 14px; }
-  .sx .stat-card svg { grid-row: 2; position: relative; z-index: 1; width: calc((100cqw - 32px) * var(--k)); max-width: none; margin: 0 16px 12px; }
+  .sx-head { grid-row: 1; position: sticky; left: 16px; z-index: 1; width: calc(var(--sxw, 100cqw) - 32px); padding-top: 14px; }
+  .sx .stat-card svg { grid-row: 2; position: relative; z-index: 1; width: calc((var(--sxw, 100cqw) - 32px) * var(--k)); max-width: none; margin: 0 16px 12px; }
   .stat-card h3 .per { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--fg3); font-variant-numeric: tabular-nums; letter-spacing: 0; }
   .sx .stat-card .sub b { font-variant-numeric: tabular-nums; transition: opacity .12s; }
   .sx.moving .stat-card .sub b { opacity: .4; }   /* 빠르게 지나가는 동안 평균은 잠깐 흐리게 두고(아직 옛 숫자), 느려지면 그 자리 숫자로 바꾼다 — 기간 글자만 바로바로 따라간다 */
@@ -551,8 +558,9 @@
   /* 성장도 홈과 같은 색 (10-12 사장님 "성장쪽도 메인과 동일하게 바꿔줘. 컬러") — 판 = 원래 바탕색, 프로필 뒤만 회색 */
   .g-panel, :root[data-theme="light"] .g-panel { background: var(--hpanel); }
   html:has(#s-growth:not(.hidden)), html:has(#s-growth:not(.hidden)) body { background: var(--htop); }
+  html.hs-growth, html.hs-growth body { background: var(--htop); }
   #s-growth.tabbed { padding-bottom: 0 !important; }
-  #s-growth .g-panel { min-height: 100dvh; padding-bottom: calc(112px + var(--sab)); }
+  #s-growth .g-panel { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(112px + var(--sab)); }
   :root[data-theme="light"] .g-panel .stat-card, :root[data-theme="light"] .g-panel .g-quick button { box-shadow: 0 1px 4px rgba(0,0,0,.05); }   /* 판 안 카드는 원래 흰색 그대로 (사장님 "화이트 박스들이 회색이 되니 이상") */
   .g-sub button:active { background: var(--card2); }
   .g-sub { display: flex; align-items: center; gap: 0; margin: 6px 0 22px; }   /* 간격 0 = 선택 상자가 예전 세로선 자리까지 */   /* 위아래 여백 더 (10-01 사장님) */
@@ -717,6 +725,7 @@
   .frow input[type=time] { width: 150px; }
   .frow input.wide { width: 100%; text-align: left; font-size: 17px; font-weight: 400; }
   .frow:has(> .nx) { position: relative; }   /* 숫자 칸 오른쪽 X = 한 번에 지우기 (10-23 사장님 "내용 있는 건 바로 지울 수 있게") */
+  .frow.hs-nx { position: relative; }
   .frow input.has-x { padding-right: 38px; }
   .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }   /* 모유 = 왼쪽·오른쪽 상자 나란히, 상자 안은 가로 한 줄 (10-23) */
   .lrb { display: flex; align-items: center; gap: 6px; background: var(--bg); border-radius: 14px; padding: 4px 12px; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .15s; }
@@ -788,6 +797,7 @@
   .acts .del { background: none; color: var(--temp); white-space: nowrap; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--temp) 55%, transparent); }   /* 삭제 = 채움 없이 빨간 선만 (10-22 사장님) */
   /* 삭제 버튼이 있으면 삭제·취소·저장 세 칸을 같은 폭으로, 삭제도 같은 알약 모양 (10-22 사장님) */
   .acts:has(.del) button, .sheet[data-kind] .acts:has(.del) button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .acts.hs-del button, .sheet[data-kind] .acts.hs-del button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
 
   /* 설정 */
   .menu { background: var(--card); border-radius: 16px; margin: 12px 0; padding: 0 16px; }
@@ -920,6 +930,25 @@
   .bk-mini::before { content: ""; position: absolute; right: 4px; top: 0; bottom: 0; width: 2px; background: #f3c85a; }
   .bk-mini::after { content: ""; position: absolute; left: 9px; top: 9px; width: 15px; height: 2px; border-radius: 1px; background: #fdfaf0; box-shadow: 0 5px 0 #fdfaf0; }
 </style>
+<script>
+/* 12-10 옛 사파리(iOS 15.0~16.1)엔 color-mix() 가 없어 그 줄이 통째로 버려진다(칩·활성 탭·자는 중 카드 바탕이 사라짐).
+   없는 폰에서만, 위 스타일 글을 한 번 고쳐 다시 넣는다 — 지원하는 폰은 첫 줄에서 돌아가 아무것도 안 한다.
+   ① 색 변수를 정하는 줄(--feed: #6f9ee0 · --c: var(--feed)) 옆에 빨·초·파 숫자 변수(--feed-r/-g/-b)를 같이 적고
+   ② color-mix(in srgb, A p%, B) 를 그 숫자로 섞은 rgb(calc(…)) · rgba(…, p) 로 바꾼다.
+   변수로 섞으니 테마·시트 안(--bg)·홈 판 안(--card)·요소마다 다른 --c 가 전부 물려받는 대로 맞는다. 못 바꾸는 꼴은 그대로 둔다(전처럼 그 줄만 빠짐) */
+(function () { try {
+  if (!window.CSS || !CSS.supports || CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) return;
+  var st = document.currentScript.previousElementSibling, H = '#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?', V = 'var\\(--[\\w-]+\\)', C = '(' + V + '|' + H + '|transparent)';
+  function ch(t) { if (t.charAt(0) === '#') { var h = t.slice(1); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+    var k = t.slice(4, -1); return ['var(' + k + '-r)', 'var(' + k + '-g)', 'var(' + k + '-b)']; }
+  var out = st.textContent.replace(new RegExp('color-mix\\(in srgb,\\s*' + C + '\\s+([\\d.]+)%\\s*,\\s*' + C + '\\s*\\)', 'g'), function (m, a, p, b) {
+    if (a === 'transparent') return m; p = p / 100; var A = ch(a), q = Math.round((1 - p) * 1000) / 1000;
+    if (b === 'transparent') return 'rgba(' + A.join(', ') + ', ' + p + ')';
+    var B = ch(b); return 'rgb(' + A.map(function (v, i) { return 'calc(' + v + ' * ' + p + ' + ' + B[i] + ' * ' + q + ')'; }).join(', ') + ')'; });
+  out = out.replace(new RegExp('(--[\\w-]+):\\s*(' + H + '|' + V + ')\\s*(?=[;}])', 'g'), function (m, k, v) { var c = ch(v); return m + '; ' + k + '-r: ' + c[0] + '; ' + k + '-g: ' + c[1] + '; ' + k + '-b: ' + c[2]; });
+  st.textContent = out;
+} catch (e) {} })();
+</script>
 </head>
 <body>
 
@@ -1148,6 +1177,17 @@ document.addEventListener('touchstart', e => {   // 입력창 밖을 누르면 �
   const ae = document.activeElement; if (!ae || !/^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
   if (!e.target.closest('input, textarea, button, label, form')) ae.blur();
 }, { passive: true });
+// ── 12-10 옛 사파리(iOS 15.0~15.3)엔 :has() 가 없다 — 같은 조건을 클래스(hs-*)로 달아 준다(규칙은 스타일에 :has 줄 바로 아래). 지원하는 폰에서는 아무것도 안 한다
+(function hasShim() { let no = false; try { no = !CSS.supports('selector(:has(a))'); } catch (e) { no = true; } if (!no) return;
+  const R = document.documentElement, T = (el, c, on) => { if (el && el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); }, hid = id => { const e = document.getElementById(id); return !e || e.classList.contains('hidden'); };
+  const run = () => { T(R, 'hs-home', !hid('s-home')); T(R, 'hs-growth', !hid('s-growth'));
+    for (const e of document.querySelectorAll('.sheet h3.grow')) T(e, 'hs-img', e.querySelector('img'));
+    for (const e of document.querySelectorAll('.acts')) T(e, 'hs-del', e.querySelector('.del'));
+    for (const e of document.querySelectorAll('.dpage')) T(e, 'hs-typing', document.activeElement && document.activeElement.classList.contains('dp-text') && e.contains(document.activeElement)); };
+  R.classList.add('no-has'); run();
+  new MutationObserver(run).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });   // 그리기 전에 돈다(마이크로태스크) — 한 프레임도 안 어긋나게
+  addEventListener('focusin', run); addEventListener('focusout', () => setTimeout(run));
+})();
 // ── 테마: system(기기 따라감) / dark / light — localStorage 'bb-theme'
 const mq = matchMedia('(prefers-color-scheme: light)');
 function applyTheme() {
@@ -1704,12 +1744,16 @@ function renderStats() {
     + card('diaper', `${head('기저귀', `하루 평균 소변 ${B('pe')} · 대변 ${B('po')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].pee + per[d].poo })), 'var(--diaper)', v => v, n)}`);
   const box = $('stats');
   if (box._h !== html || !box.firstElementChild) {   // 바뀐 게 없으면(자동 동기화) 건드리지 않는다 — 밀고 있는 손을 끊지 않게
-    box.innerHTML = html; box._h = html; for (const sx of box.children) sx.addEventListener('scroll', statScroll, { passive: true });
+    box.innerHTML = html; box._h = html; for (const sx of box.children) { sx.addEventListener('scroll', statScroll, { passive: true }); if (_sxRO) _sxRO.observe(sx); }
   }
-  for (const sx of box.children) { const k = sx.dataset.k, off = statOff[k] = Math.max(0, Math.min(N - n, statOff[k] || 0));
+  for (const sx of box.children) { const k = sx.dataset.k, off = statOff[k] = Math.max(0, Math.min(N - n, statOff[k] || 0)); if (SX_JS) statFit(sx);
     if (statAt(sx) !== off) sx.scrollLeft = statPitch(sx) * (N - n - off);   // 새로 그렸거나, 다른 탭에 다녀와 자리가 풀렸을 때만 맞춘다
     statSum(sx); }
 }
+// 12-10 cqw 가 없는 옛 사파리(iOS 15): 통 폭을 재서 --sxw 로 넣는다(스타일이 100cqw 대신 그 값을 쓴다). 폭이 바뀌면(탭이 보이게 됨·화면 돌림) 다시 재고 자리를 맞춘다. cqw 가 되는 폰은 SX_JS = false 라 아무것도 안 한다
+const SX_JS = !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'));
+const statFit = sx => { const w = parseFloat(getComputedStyle(sx).width); if (!w || sx._w === w) return false; sx._w = w; sx.style.setProperty('--sxw', w + 'px'); return true; };
+const _sxRO = SX_JS && window.ResizeObserver ? new ResizeObserver(es => { for (const e of es) { const sx = e.target; if (statFit(sx) && _st && sx.isConnected) { sx.scrollLeft = statPitch(sx) * (_st.N - _st.n - (statOff[sx.dataset.k] || 0)); statSum(sx); } } }) : null;
 const statPitch = sx => (sx.clientWidth - 32) / _st.n;            // 하루 한 칸의 화면 폭
 const statAt = sx => sx.scrollWidth <= sx.clientWidth && _st.N > _st.n ? -1 : Math.max(0, Math.min(_st.N - _st.n, Math.round((sx.scrollWidth - sx.clientWidth - sx.scrollLeft) / statPitch(sx))));   // 지금 자리 = 오늘에서 며칠 전 (-1 = 아직 화면에 없음)
 function statScroll(e) {                                          // 미는 동안: 창이 하루 넘어가면 기간 글자는 바로, 평균은 0.11초 동안 더 안 넘어가면(= 느려졌으면) 바꾼다 — 빠르게 넘길 때 숫자가 깜빡이지 않게
@@ -2312,7 +2356,7 @@ new MutationObserver(() => {
     const x = document.createElement('button');
     x.type = 'button'; x.className = 'bf-x nx'; x.setAttribute('aria-label', '지우기'); x.innerHTML = NX_SVG;
     const upd = () => x.classList.toggle('on', document.activeElement === inp && inp.value !== '');
-    inp.classList.add('has-x'); inp.after(x);
+    inp.classList.add('has-x'); inp.after(x); if (inp.parentNode.classList.contains('frow')) inp.parentNode.classList.add('hs-nx');   // 12-10 .frow:has(> .nx) 를 모르는 옛 사파리용
     inp.addEventListener('input', upd); inp.addEventListener('focus', upd); inp.addEventListener('blur', upd);
     x.addEventListener('pointerdown', e => e.preventDefault());   // 키보드 안 내려가게
     x.onclick = () => { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); };
@@ -2840,7 +2884,7 @@ function fillSettings() {
   $('set-nick').textContent = me.nickname; $('set-members').textContent = Object.values(nickById).join(', ');
   charGrid($('char-seg'), charOf(me.id), false, true); _charKeep = false;   // 11-20 사장님 "설정화면도 해줘야지" — 설정도 여자·남자 나눠 아래로
 }
-const VER = 'v1.38 · 12-09';
+const VER = 'v1.39 · 12-11';
 $('ver').textContent = '기특일기 ' + VER;
 $('reload-ver').textContent = VER.split(' · ')[0];
 // ── 새 판 자동 반영: 홈 화면 앱은 화면을 이어 쓰므로, 앞으로 올 때마다 서버의 VER를 보고 다르면 새로고침

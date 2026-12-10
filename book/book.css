@@ -17,12 +17,15 @@
   --ui: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
   --sat: max(env(safe-area-inset-top), var(--sim-sat, 0px));
   --sab: max(env(safe-area-inset-bottom), var(--sim-sab, 0px));
-  --u: calc(min(min(100vw, 480px) - 20px, max(170px, (100dvh - var(--sat) - 124px) * 1.2433)) / 373);   /* 책 안의 1칸 — 폭 393 에서 1px. 11-26: 높이가 낮으면(폰 가로·낮은 창) 책이 한 화면에 들어오게 높이로도 묶는다 — 124 = 위 타이틀 58 + 책 위 8 + 아래 줄 50 + 숨 8, 1.2433 = 373/300. 세로 폰에서는 폭 쪽이 늘 작아 전과 같다 */
+  --vh: 100vh;   /* 12-10 화면 높이 — dvh 는 iOS 15.4 부터라 변수로 둔다. 되는 폰은 바로 아래 @supports 가 100dvh 로 바꿔 전과 같고, 안 되는 폰은 book.js 가 실제 창 높이(px)를 넣는다 */
+  --u: calc(min(min(100vw, 480px) - 20px, max(170px, (var(--vh) - var(--sat) - 124px) * 1.2433)) / 373);   /* 책 안의 1칸 — 폭 393 에서 1px. 11-26: 높이가 낮으면(폰 가로·낮은 창) 책이 한 화면에 들어오게 높이로도 묶는다 — 124 = 위 타이틀 58 + 책 위 8 + 아래 줄 50 + 숨 8, 1.2433 = 373/300. 세로 폰에서는 폭 쪽이 늘 작아 전과 같다 */
   --dl: calc(25 * var(--u));                      /* 책 안 일기 한 줄 */
   --cv: #8db3e6; --cv-d: #759fd8; --cv-in: #e3ecf8;   /* 표지 색 — 기본 하늘 파랑 (?cover=butter|coral) */
   --out: cubic-bezier(.16, 1, .3, 1);
   --in: cubic-bezier(.4, 0, 1, 1);
 }
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }
+[inert] { pointer-events: none; }   /* 12-10 inert 는 iOS 15.5 부터 — 그 전 폰에서도 가려진 뒤쪽이 눌리지 않게 */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: var(--desk); }
 body { font-family: var(--ui); color: var(--ink); font-size: 15px; line-height: 1.35; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
@@ -31,7 +34,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [hidden] { display: none !important; }
 .boot #app { visibility: hidden; }   /* 11-23: 책 자리·표지가 잡히기 전 첫 페인트에 빈 펼친 책·아래 줄이 비치던 것 — 준비 끝날 때까지 책상 바탕만 */
 
-#app { position: relative; height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; padding-top: var(--sat); }   /* 상태바 바로 아래에 타이틀 줄이 붙는다 */
+#app { position: relative; height: var(--vh); max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; padding-top: var(--sat); }   /* 상태바 바로 아래에 타이틀 줄이 붙는다 */
 
 /* ── 위 타이틀 ───────────────────────────── */
 .top { flex: none; height: 46px; margin-top: 12px; display: flex;   /* 뒤로 버튼(top 12 · 46px)과 같은 높이의 가운데 */ align-items: center; justify-content: center; padding: 0 70px; }
@@ -54,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ── 펼친 책 ───────────────────────────── */
 /* 책 크기는 폭·높이를 직접 준다. 전에는 '늘어난 폭 + aspect-ratio' 였는데, WebKit 이 세로 flex 안에서 좌우 여백(10px씩)을 빼지 않고 계산해 높이가 393/1.243 으로 커졌고(헤드리스 WebKit 실측 316 vs 300), 실제 아이폰에서는 같은 계산이 폭 쪽으로 나와 책이 오른쪽으로 20px 넘쳐 잘렸다 (11-17 실폰) */
 .book { flex: none; align-self: center; position: relative; width: calc(373 * var(--u)); height: calc(300 * var(--u)); margin: 8px 0 0; perspective: calc(1900 * var(--u)); perspective-origin: 50% 46%; touch-action: pan-y; user-select: none; -webkit-user-select: none;
-  border-radius: calc(17 * var(--u)); background: color-mix(in srgb, var(--cv) 62%, #d9c7a6);   /* 펼친 책 가장자리 = 표지 색이 살짝 비친다 */ box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(90, 70, 40, .22), 0 1px 3px rgba(90, 70, 40, .3); }
+  border-radius: calc(17 * var(--u)); background: var(--mx-edge, #d9c7a6); background: color-mix(in srgb, var(--cv) 62%, #d9c7a6);   /* 펼친 책 가장자리 = 표지 색이 살짝 비친다 */ box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(90, 70, 40, .22), 0 1px 3px rgba(90, 70, 40, .3); }
 /* 쌓인 쪽 가장자리 */
 .book::before { content: ""; position: absolute; inset: calc(3 * var(--u)) calc(3 * var(--u)) calc(2.5 * var(--u)); border-radius: calc(15 * var(--u)); background: #f1e7d3; box-shadow: 0 0 0 1px rgba(90, 70, 40, .12); }
 .half, .sheet { position: absolute; top: calc(4 * var(--u)); bottom: calc(6 * var(--u)); width: calc(50% - 5 * var(--u)); }
@@ -171,7 +174,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ── 쪽 찾기 시트 ───────────────────────────── */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(50, 38, 20, .34); opacity: 0; transition: opacity .22s var(--in); }
 .scrim.on { opacity: 1; transition: opacity .38s var(--out); }
-.sheet-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 480px; margin: 0 auto; max-height: min(74dvh, 560px); display: flex; flex-direction: column; background: var(--paper-hi); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px rgba(60, 45, 20, .18); padding-bottom: calc(var(--sab) + 10px); transform: translateY(102%); transition: transform .22s var(--in); }
+.sheet-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 480px; margin: 0 auto; max-height: min(calc(var(--vh) * .74), 560px); display: flex; flex-direction: column; background: var(--paper-hi); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px rgba(60, 45, 20, .18); padding-bottom: calc(var(--sab) + 10px); transform: translateY(102%); transition: transform .22s var(--in); }
 .sheet-ui.on { transform: none; transition: transform .42s var(--out); }
 .sheet-ui .grab { width: 38px; height: 4px; border-radius: 2px; background: rgba(90, 70, 40, .22); margin: 8px auto 2px; flex: none; }
 .sheet-ui header { flex: none; position: relative; padding: 8px 56px 12px 20px; border-bottom: 1px solid var(--line); }
@@ -275,7 +278,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [data-design="b"] .plq .fam.many { --fs: 22; }
 /* c안 — 눌러 새긴 제목 + 스티커 */
 [data-design="c"] .deb { left: calc(100% * .125 + 16 * var(--u)); right: calc(16 * var(--u)); top: 13%; display: flex !important; flex-direction: column; align-items: center; --ns: 31; }
-[data-design="c"] .deb .cb-name, [data-design="c"] .deb .cb-sub { color: color-mix(in srgb, var(--cv-d) 52%, #3b1f2a); text-shadow: calc(.8 * var(--u)) calc(1.1 * var(--u)) 0 rgba(255, 255, 255, .42), calc(-.5 * var(--u)) calc(-.7 * var(--u)) calc(.6 * var(--u)) rgba(40, 25, 45, .3); }
+[data-design="c"] .deb .cb-name, [data-design="c"] .deb .cb-sub { color: var(--mx-deb, var(--cv-d)); color: color-mix(in srgb, var(--cv-d) 52%, #3b1f2a); text-shadow: calc(.8 * var(--u)) calc(1.1 * var(--u)) 0 rgba(255, 255, 255, .42), calc(-.5 * var(--u)) calc(-.7 * var(--u)) calc(.6 * var(--u)) rgba(40, 25, 45, .3); }
 .stk { border-radius: 50%; background: #fffdf8; padding: calc(2.6 * var(--u)); box-shadow: 0 calc(1 * var(--u)) calc(1.5 * var(--u)) rgba(40, 25, 45, .28); width: calc(var(--fs, 44) * var(--u)); height: calc(var(--fs, 44) * var(--u)); transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }   /* 얇은 스티커 — 그림자는 낮고 짧게 */
 .stk img { display: block; width: 100%; height: 100%; border-radius: 50%; background: #f1dccb; }
 .stk.dd2 { padding: calc(6 * var(--u)); } .stk.dd2 img { background: none; border-radius: 0; object-fit: contain; }
@@ -298,7 +301,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ── d안 첫 화면 세 단: 로고 글자 / 표지 모양만 / 두 줄 문구 (11판) ───────────────────────────── */
 .cover[data-design="d"] { background-color: #fbf6ec; }   /* 첫 화면 바탕은 밝게 — 납작한 면이 또렷해진다. 열리면서 책상 크림으로 돌아간다 */
-.cv-logo { display: none; position: absolute; left: 20px; right: 20px; text-align: center; font-family: var(--hand); line-height: 1.15; letter-spacing: .03em; color: color-mix(in srgb, var(--cv-d) 80%, #1d3a7a); white-space: nowrap; pointer-events: none; }   /* 타이틀 두 줄 — 다이어리와 같은 손글씨, 책 바로 위 가운데 (자리는 coverLayout 이 잡는다) */
+.cv-logo { display: none; position: absolute; left: 20px; right: 20px; text-align: center; font-family: var(--hand); line-height: 1.15; letter-spacing: .03em; color: var(--mx-logo, var(--cv-d)); color: color-mix(in srgb, var(--cv-d) 80%, #1d3a7a); white-space: nowrap; pointer-events: none; }   /* 타이틀 두 줄 — 다이어리와 같은 손글씨, 책 바로 위 가운데 (자리는 coverLayout 이 잡는다) */
 .cv-logo span { display: block; }
 .cv-logo .l1 { font-size: var(--f1, 44px); } .cv-logo .l2 { font-size: var(--f2, 44px); }
 .cover.tt .cv-logo { display: block; }
@@ -316,8 +319,8 @@ body.flat .full { box-shadow: 0 1px 0 rgba(90, 70, 40, .16); }
    속지와 같은 문법: 납작한 면 + 종이 결, 그림자·그라데이션 없음. 요소는 다섯 — 표지 판, 책등 천, 제목, 낙서 하나, 리본. */
 [data-design="e"] .cb-shadow, [data-design="e"] .cb-back, [data-design="e"] .cb-peek { display: none !important; }
 [data-design="e"] .cb-pages { inset: calc(3 * var(--u)) calc(-4 * var(--u)) calc(-4 * var(--u)) calc(4 * var(--u)); border-radius: calc(4 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)) calc(4 * var(--u)); background: #fbf5e8; box-shadow: inset 0 0 0 1px rgba(90, 70, 40, .16); }
-[data-design="e"] .cb-front { border-radius: calc(5 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)) calc(5 * var(--u)); background: linear-gradient(color-mix(in srgb, var(--cv) 50%, transparent), color-mix(in srgb, var(--cv) 50%, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv); background-blend-mode: normal, multiply, normal; box-shadow: inset 0 0 0 1px rgba(60, 45, 20, .1); }   /* 종이 결은 절반만 — 얼룩처럼 보이지 않게 */
-[data-design="e"] .cb-spine { width: 15%; background: linear-gradient(color-mix(in srgb, var(--cv-d) 50%, transparent), color-mix(in srgb, var(--cv-d) 50%, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv-d); background-blend-mode: normal, multiply, normal; box-shadow: inset -1px 0 0 rgba(60, 45, 20, .12); }
+[data-design="e"] .cb-front { border-radius: calc(5 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)) calc(5 * var(--u)); background: linear-gradient(var(--mx-cv50, transparent), var(--mx-cv50, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv); background: linear-gradient(color-mix(in srgb, var(--cv) 50%, transparent), color-mix(in srgb, var(--cv) 50%, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv); background-blend-mode: normal, multiply, normal; box-shadow: inset 0 0 0 1px rgba(60, 45, 20, .1); }   /* 종이 결은 절반만 — 얼룩처럼 보이지 않게 */
+[data-design="e"] .cb-spine { width: 15%; background: linear-gradient(var(--mx-cvd50, transparent), var(--mx-cvd50, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv-d); background: linear-gradient(color-mix(in srgb, var(--cv-d) 50%, transparent), color-mix(in srgb, var(--cv-d) 50%, transparent)), url(doodles/paper-cream.png) 0 0 / calc(170 * var(--u)), var(--cv-d); background-blend-mode: normal, multiply, normal; box-shadow: inset -1px 0 0 rgba(60, 45, 20, .12); }
 [data-design="e"] .cb-spine::after { display: none; }
 [data-design="e"] .cb-in { background: var(--cv-in); box-shadow: inset 0 0 0 calc(5 * var(--u)) var(--cv); border-radius: calc(16 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(16 * var(--u)); }
 [data-design="e"] .cb-ribbon { filter: none; left: 26%; top: calc(100% - 6 * var(--u)); } [data-design="e"] .cb-ribbon::before { background: #ee8fa3; }
@@ -381,7 +384,7 @@ body.flat .full { box-shadow: 0 1px 0 rgba(90, 70, 40, .16); }
 .cm-note { flex: none; margin: 0 16px 6px; padding: 8px 12px; border-radius: 12px; font-size: 13px; color: #7a2b24; background: #fbe4df; }
 
 /* ── 책갈피 (11-17) — 책 오른쪽 위 모서리에 끼운 캐릭터 책갈피. 책 위로 아기 머리가 빼꼼, 책 앞으로는 끝이 둥근 손잡이(안에 ⌄). 누르면 아래로 길게 열려 장을 고른다 ───────────────────────────── */
-.top:has(h1.xlong) { padding-right: 62px; }   /* 긴 이름 타이틀이 아기 머리와 겹치지 않게 (이름은 말줄임) */
+.top:has(h1.xlong) { padding-right: 62px; } .top.hs-xlong { padding-right: 62px; }   /* 12-10 뒤쪽 = :has() 없는 옛 사파리용, 클래스는 book.js 가 단다 */   /* 긴 이름 타이틀이 아기 머리와 겹치지 않게 (이름은 말줄임) */
 .bm-head { position: absolute; right: calc(13 * var(--u)); top: -27px; width: 44px; height: 28px; overflow: hidden; z-index: 0; pointer-events: none; }   /* 책 윗변 위로 눈까지만 빼꼼 */   /* 11-17 사장님 "초기 빼꼼 — 저 캐릭터 말고": 앱 아기 누끼 머리로 복원 */
 .bm-head img { display: block; width: 44px; height: auto; margin-top: -1px; }   /* 앱 아기 캐릭터 누끼 그대로 — 동그란 바탕·테두리 없음 */
 .bm { position: absolute; right: calc(13 * var(--u)); top: 0; width: 44px; z-index: 6; border-radius: 0 0 22px 22px; background: var(--paper-hi); box-shadow: 0 0 0 1.5px rgba(69, 68, 77, .55); display: flex; flex-direction: column; }   /* 넘어가는 종이(z 3)는 책갈피 밑으로 지나간다 */
@@ -483,6 +486,7 @@ html.share .top .back { display: none !important; }
 .cm-form .pub svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
 .cm-form .pub.on { color: #fff; background: var(--blue); box-shadow: none; } .cm-form .pub.on svg { opacity: 1; }
 .cm-form:has(.pub:not([hidden])) { gap: 6px; padding-left: 12px; padding-right: 10px; } .cm-form:has(.pub:not([hidden])) input { padding: 0 13px; }
+.cm-form.hs-pub { gap: 6px; padding-left: 12px; padding-right: 10px; } .cm-form.hs-pub input { padding: 0 13px; }   /* 12-10 :has() 없는 옛 사파리용 */
 /* ── 접힌 귀 (11-26) — 공유 화면에서만. 아래 바깥 모서리를 누르면 넘어간다는 작은 단서(book.js cornerTap). 새 버튼·화살표는 두지 않는다 ─────────────────────────────
    쪽마다 붙어 있어 종이와 같이 넘어간다. 한 변 16칸: 바깥 반은 접혀서 드러난 아래 장(조금 어두운 크림), 안쪽 반은 접힌 종이 뒷면(밝은 크림) + 접힌 선 그늘. */
 html.share .pg:not(.fl)::before { content: ""; position: absolute; bottom: 0; width: calc(16 * var(--u)); height: calc(16 * var(--u)); z-index: 3; pointer-events: none; }
