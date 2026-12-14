@@ -244,6 +244,12 @@
   .f-wk button { margin-left: 8px; color: var(--fg2); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; margin-block: -6px; }
   /* 잠 버튼 = 토글: 잠듦 누르면 눌려 들어간 모습, 깸 누르면 원상태 (10-14 사장님) */
   .quick button { transition: transform .12s, box-shadow .15s, background .15s; }
+  /* 저장 중 (12-14): 누른 단추만 글을 '저장 중…'으로. 크기는 그대로 */
+  .quick button.wait .s, .ft-go button.wait, .acts button.wait, #note-btn.wait { font-size: 0; }
+  .quick button.wait .s::after, .ft-go button.wait::after, .acts button.wait::after, #note-btn.wait::after { content: '저장 중…'; font-size: 13px; }
+  .ft-go button.wait::after, .acts button.wait::after { font-size: 16px; }
+  .ft-go button.wait svg { display: none; }
+  button.wait { opacity: .6; pointer-events: none; }
   .quick button:active { transform: scale(.97); }
   .quick .sleep.on { background: color-mix(in srgb, var(--sleep) 13%, var(--card2)); box-shadow: inset 0 2px 7px rgba(0,0,0,.10), inset 0 0 0 1.5px color-mix(in srgb, var(--sleep) 50%, transparent); }
   .quick .sleep.on .k { color: var(--sleep); }
@@ -497,23 +503,20 @@
   .stat-card .sub .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2.5px; background: var(--sleep); opacity: .9; margin-right: 5px; }
   .stat-card .sub .sw.nap { background: var(--nap); opacity: 1; }
   .stat-card svg { width: 100%; height: auto; display: block; }
-  /* 11-27 통계 막대를 옆으로 밀어 지난 날 보기 — 카드 틀·제목·평균은 제자리(sticky), 막대 띠만 흐른다. 12-08: 카드마다 통(.sx)을 따로 — 수유·잠·기저귀를 각자 민다(처음엔 한 통에 넣어 셋이 같이 밀렸다).
-     폭은 전부 통 폭(100cqw)에서 계산 — 자바스크립트로 재지 않는다. (12-10: cqw 가 없는 옛 사파리 iOS 15 에서만 statFit 이 통 폭을 재서 --sxw 로 넣는다 — 있는 폰은 --sxw 가 비어 전과 같다) 손가락을 따라 흐르고 관성으로 가다 선다 — 어디에도 맞춰 세우지 않는다(scroll-snap 은 하루 단위로만 걸어도 크롬에서 플릭 거리가 절반으로 죽는다: 220px 플릭 413 → 235px). */
-  .sx { margin-bottom: 12px; border-radius: 16px; overflow-x: auto; overflow-y: hidden; container-type: inline-size; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .sx::-webkit-scrollbar { display: none; }
+  /* 11-27 통계 막대를 옆으로 밀어 지난 날 보기. 12-08: 카드마다 따로 민다. 12-11 구조를 납작하게 — 카드(.sx)는 안 움직이는 보통 상자(바탕·둥근 모서리·안 여백), 그 안에 옆으로 미는 칸(.sx-run) 하나, 칸 안엔 막대 그림뿐. 막대 위에는 아무것도 안 겹친다
+     (전엔 미는 통 안에 카드 바탕·옆 가리개·제목을 붙박이(sticky)로 겹쳐 두고 막대를 그 사이 층에 끼웠다 — 아내 폰(조금 낮은 iOS)에서 막대만 안 보였다. 붙박이 층이 막대 위에 그려진 것으로 추정 — 실기 확인은 못 했다). 막대 그림 폭은 칸 폭의 N/n 배(%) — 화면 폭 단위·자바스크립트 측정 없음.
+     제목·평균은 칸 위쪽 빈 자리에 얹어 두고(손가락은 통과) 칸 안에는 같은 글의 안 보이는 사본(.sx-ghost)이 그 높이를 잡는다 — 제목 줄을 잡고 밀어도 막대가 밀린다. 손가락을 따라 흐르고 관성으로 가다 선다 — 어디에도 맞춰 세우지 않는다(scroll-snap 은 하루 단위로만 걸어도 크롬에서 플릭 거리가 절반으로 죽는다: 220px 플릭 413 → 235px). */
   #stats { display: flow-root; }   /* 마지막 카드의 아래 여백(12px)을 통계 묶음 안에 둔다 — 밖으로 새면 그 아래 앨범 카드가 4px 올라온다 */
-  .sx-track { position: relative; width: max-content; }
-  .sx .stat-card { display: grid; grid-template-columns: auto; padding: 0; margin: 0; background: none; }
-  .sx .stat-card > * { grid-column: 1; }
-  .sx-bg, .sx-frame { grid-row: 1 / 3; position: sticky; left: 0; width: var(--sxw, 100cqw); border-radius: 16px; pointer-events: none; }
-  .sx-bg { background: var(--card); }
-  .sx-frame { z-index: 2; box-shadow: inset 16px 0 0 var(--card), inset -16px 0 0 var(--card), 0 0 0 8px var(--bg); }   /* 옆 여백(16px)으로 나가는 막대를 덮고, 둥근 모서리 바깥은 바닥색으로 */
-  .sx-head { grid-row: 1; position: sticky; left: 16px; z-index: 1; width: calc(var(--sxw, 100cqw) - 32px); padding-top: 14px; }
-  .sx .stat-card svg { grid-row: 2; position: relative; z-index: 1; width: calc((var(--sxw, 100cqw) - 32px) * var(--k)); max-width: none; margin: 0 16px 12px; }
+  .stat-card.sx { position: relative; }
+  .sx-run { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sx-run::-webkit-scrollbar { display: none; }
+  .sx-run svg { max-width: none; }
+  .sx-head { position: absolute; top: 14px; left: 16px; right: 16px; pointer-events: none; }
+  .sx-ghost { visibility: hidden; }
   .stat-card h3 .per { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--fg3); font-variant-numeric: tabular-nums; letter-spacing: 0; }
-  .sx .stat-card .sub b { font-variant-numeric: tabular-nums; transition: opacity .12s; }
-  .sx.moving .stat-card .sub b { opacity: .4; }   /* 빠르게 지나가는 동안 평균은 잠깐 흐리게 두고(아직 옛 숫자), 느려지면 그 자리 숫자로 바꾼다 — 기간 글자만 바로바로 따라간다 */
-  @media (prefers-reduced-motion: reduce) { .sx .stat-card .sub b { transition: none; } }
+  .sx.stat-card .sub b { font-variant-numeric: tabular-nums; transition: opacity .12s; }
+  .sx.moving .sub b { opacity: .4; }   /* 빠르게 지나가는 동안 평균은 잠깐 흐리게 두고(아직 옛 숫자), 느려지면 그 자리 숫자로 바꾼다 — 기간 글자만 바로바로 따라간다 */
+  @media (prefers-reduced-motion: reduce) { .sx.stat-card .sub b { transition: none; } }
   /* 성장곡선 (v0.10) */
   .stat-card.grow { --c: var(--ok); }
   .g-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -1333,13 +1336,13 @@ const db = {
     this.loaded.add(ym);
   },
   async addLog(row) {
-    if (MOCK) { row.id = 'm' + Date.now(); logs.push(row); mockKeep(); return row; }
-    const { data, error } = await sb.from('baby_logs').insert(row).select().single();
+    if (MOCK) { await mockLag(); row.id = 'm' + Date.now(); logs.push(row); mockKeep(); return row; }
+    const { data, error } = await timed(sig => sb.from('baby_logs').insert(row).select().abortSignal(sig).single());
     if (error) throw error; upsertLocal(logs, data); return data;
   },
   async updLog(id, patch) {
-    if (MOCK) { Object.assign(logs.find(x => x.id === id), patch); mockKeep(); return; }
-    const { data, error } = await sb.from('baby_logs').update(patch).eq('id', id).select().single();
+    if (MOCK) { await mockLag(); Object.assign(logs.find(x => x.id === id), patch); mockKeep(); return; }
+    const { data, error } = await timed(sig => sb.from('baby_logs').update(patch).eq('id', id).select().abortSignal(sig).single());
     if (error) throw error; upsertLocal(logs, data);
   },
   async delLog(id) {
@@ -1439,6 +1442,24 @@ const db = {
     if (error) throw error; upsertLocal(notes, data);
   }
 };
+// ── 저장 단추 잠금 (12-14 사장님 "멈춘 것 같아 한 번 더 누르면 중복 입력"). 전엔 누른 뒤 1.5초면 무조건 풀려서, 저장이 그보다 오래 걸리면 두 번째 누름이 또 저장됐다
+// 같은 일(key)은 저장이 끝날 때까지 한 번만 받는다. 끝나고도 0.8초는 더 잠근다 — 막 끝난 줄 모르고 누른 손이 '잠듦' 직후 '깸'으로 찍히지 않게. 0.25초 넘게 걸리면 누른 단추에 '저장 중…'
+const _lock = new Map();   // key → 누른 단추
+async function once(key, btn, fn, rest) {   // rest = 끝난 뒤 더 잠그는 ms (안 주면 0.8초, 누른 때부터 최소 1.5초)
+  if (_lock.has(key)) return; _lock.set(key, btn);
+  const t0 = Date.now(), w = setTimeout(() => btn && btn.classList.add('wait'), 250);
+  try { return await fn(); }
+  finally { clearTimeout(w); if (btn) btn.classList.remove('wait'); setTimeout(() => _lock.delete(key), rest ?? Math.max(800, 1500 - (Date.now() - t0))); }
+}
+// 답이 영영 안 오면 단추가 잠긴 채 남는다 → 15초에 끊고 알린다. 끊긴 쓰기가 서버엔 들어갔을 수 있어, 알린 뒤 기록을 다시 받아(reSee) 화면을 맞춘 다음에 잠금을 푼다
+const SAVE_MAX = 15000;
+function timed(fn) {
+  const ac = new AbortController(); let t;
+  const late = new Promise((_, no) => { t = setTimeout(() => { no(new Error('연결이 느려 저장됐는지 확인하지 못했어요. 목록에 없으면 다시 눌러 주세요.')); ac.abort(); }, SAVE_MAX); });
+  return Promise.race([fn(ac.signal), late]).finally(() => clearTimeout(t));
+}
+const reSee = () => Promise.race([resync(0), new Promise(ok => setTimeout(ok, 6000))]);
+const mockLag = () => { const ms = +new URLSearchParams(location.search).get('lag') || 0; return ms ? new Promise(ok => setTimeout(ok, ms)) : null; };   // 목업에서 느린 저장 흉내 (?lag=3000)
 function upsertLocal(arr, row) { const i = arr.findIndex(x => x.id === row.id); if (i < 0) arr.push(row); else arr[i] = row; }
 
 // ── 실시간: 다른 폰이 적으면 바로 반영
@@ -1698,7 +1719,7 @@ function bars(series, color, fmt, n) {                            // series: [{l
     if (n <= 10) g += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--fg3)">${s.label}</text>`;
     else if ((N - 1 - i) % 5 === 0) g += `<text x="${x + bw}" y="${H - 4}" text-anchor="end" font-size="10" fill="var(--fg3)">${s.label}</text>`;   // 30일: 오늘부터 5일마다. 막대 오른쪽 끝에 맞춘다 — 가운데 맞춤이면 옆 화면 첫 날짜의 끝이 이 화면으로 삐져나온다
   });
-  return `<svg viewBox="0 0 ${N * p} ${H}" style="--k:${N / n}">${g}</svg>`;
+  return `<svg viewBox="0 0 ${N * p} ${H}" style="width:${N / n * 100}%">${g}</svg>`;   // 폭 = 미는 칸 폭의 N/n 배 → 칸 하나에 정확히 n일
 }
 async function loadStatHist() {                                   // 30일보다 오래된 기록을 한 번만 받는다(아기마다). 못 받으면 최근 30일만으로 그린다
   if (!baby || statHistFor === baby.id || _statHistBusy) return; _statHistBusy = true; const bid = baby.id;
@@ -1736,28 +1757,25 @@ function renderStats() {
   daysArr.forEach((d, i) => { const p = per[d]; for (const k of ['feed', 'ml', 'slp', 'nap', 'pee', 'poo', 'fms', 'fn']) acc[k][i + 1] = acc[k][i] + p[k];
     acc.on[i + 1] = acc.on[i] + (p.feed || p.pee || p.slp ? 1 : 0); acc.fon[i + 1] = acc.fon[i] + (p.fn ? 1 : 0); });
   _st = { n, N, days: daysArr, acc };
-  const head = (t, sub) => `<i class="sx-bg"></i><div class="sx-head"><h3>${t}<span class="per" data-s="per"></span></h3><div class="sub">${sub}</div></div>`, B = k => `<b data-s="${k}"></b>`;
+  const head = (t, sub) => `<h3>${t}<span class="per" data-s="per"></span></h3><div class="sub">${sub}</div>`, B = k => `<b data-s="${k}"></b>`;
   const fLine = acc.fn[N] ? `<br>수유 시간 하루 ${B('fd')} · 한 번 평균 ${B('f1')}` : '';   // 수유 시간 줄은 전체에 한 번이라도 있으면 늘 둔다(밀 때 카드 높이가 안 바뀌게)
-  const card = (k, inner) => `<div class="sx" data-k="${k}"><div class="sx-track"><div class="stat-card ${k}">${inner}<i class="sx-frame"></i></div></div></div>`;   // 카드 하나 = 통 하나
-  const html = card('feed', `${head('수유량', `하루 평균 ${B('ml')} · ${B('fc')}${fLine}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].ml })), 'var(--feed)', v => v, n)}`)
-    + card('sleep', `${head('잠', `하루 평균 ${B('sl')}<br><i class="sw"></i>밤잠 ${B('sn')} · <i class="sw nap"></i>낮잠 ${B('sp')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: Math.round(per[d].slp / 360000) / 10, top: per[d].nap / 3600000 })), 'var(--sleep)', v => v + 'h', n)}`)
-    + card('diaper', `${head('기저귀', `하루 평균 소변 ${B('pe')} · 대변 ${B('po')}`)}${bars(daysArr.map(d => ({ label: lab(d), v: per[d].pee + per[d].poo })), 'var(--diaper)', v => v, n)}`);
+  const card = (k, hd, svg) => `<div class="stat-card ${k} sx" data-k="${k}"><div class="sx-head">${hd}</div><div class="sx-run"><div class="sx-ghost" aria-hidden="true">${hd}</div>${svg}</div></div>`;   // 카드 하나 = 미는 칸 하나. 제목·평균은 두 번 적는다(보이는 것 + 칸 안에서 높이를 잡는 안 보이는 사본)
+  const html = card('feed', head('수유량', `하루 평균 ${B('ml')} · ${B('fc')}${fLine}`), bars(daysArr.map(d => ({ label: lab(d), v: per[d].ml })), 'var(--feed)', v => v, n))
+    + card('sleep', head('잠', `하루 평균 ${B('sl')}<br><i class="sw"></i>밤잠 ${B('sn')} · <i class="sw nap"></i>낮잠 ${B('sp')}`), bars(daysArr.map(d => ({ label: lab(d), v: Math.round(per[d].slp / 360000) / 10, top: per[d].nap / 3600000 })), 'var(--sleep)', v => v + 'h', n))
+    + card('diaper', head('기저귀', `하루 평균 소변 ${B('pe')} · 대변 ${B('po')}`), bars(daysArr.map(d => ({ label: lab(d), v: per[d].pee + per[d].poo })), 'var(--diaper)', v => v, n));
   const box = $('stats');
   if (box._h !== html || !box.firstElementChild) {   // 바뀐 게 없으면(자동 동기화) 건드리지 않는다 — 밀고 있는 손을 끊지 않게
-    box.innerHTML = html; box._h = html; for (const sx of box.children) { sx.addEventListener('scroll', statScroll, { passive: true }); if (_sxRO) _sxRO.observe(sx); }
+    box.innerHTML = html; box._h = html; for (const sx of box.children) statRun(sx).addEventListener('scroll', statScroll, { passive: true });
   }
-  for (const sx of box.children) { const k = sx.dataset.k, off = statOff[k] = Math.max(0, Math.min(N - n, statOff[k] || 0)); if (SX_JS) statFit(sx);
-    if (statAt(sx) !== off) sx.scrollLeft = statPitch(sx) * (N - n - off);   // 새로 그렸거나, 다른 탭에 다녀와 자리가 풀렸을 때만 맞춘다
+  for (const sx of box.children) { const k = sx.dataset.k, off = statOff[k] = Math.max(0, Math.min(N - n, statOff[k] || 0));
+    if (statAt(sx) !== off) statRun(sx).scrollLeft = statPitch(sx) * (N - n - off);   // 새로 그렸거나, 다른 탭에 다녀와 자리가 풀렸을 때만 맞춘다
     statSum(sx); }
 }
-// 12-10 cqw 가 없는 옛 사파리(iOS 15): 통 폭을 재서 --sxw 로 넣는다(스타일이 100cqw 대신 그 값을 쓴다). 폭이 바뀌면(탭이 보이게 됨·화면 돌림) 다시 재고 자리를 맞춘다. cqw 가 되는 폰은 SX_JS = false 라 아무것도 안 한다
-const SX_JS = !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'));
-const statFit = sx => { const w = parseFloat(getComputedStyle(sx).width); if (!w || sx._w === w) return false; sx._w = w; sx.style.setProperty('--sxw', w + 'px'); return true; };
-const _sxRO = SX_JS && window.ResizeObserver ? new ResizeObserver(es => { for (const e of es) { const sx = e.target; if (statFit(sx) && _st && sx.isConnected) { sx.scrollLeft = statPitch(sx) * (_st.N - _st.n - (statOff[sx.dataset.k] || 0)); statSum(sx); } } }) : null;
-const statPitch = sx => (sx.clientWidth - 32) / _st.n;            // 하루 한 칸의 화면 폭
-const statAt = sx => sx.scrollWidth <= sx.clientWidth && _st.N > _st.n ? -1 : Math.max(0, Math.min(_st.N - _st.n, Math.round((sx.scrollWidth - sx.clientWidth - sx.scrollLeft) / statPitch(sx))));   // 지금 자리 = 오늘에서 며칠 전 (-1 = 아직 화면에 없음)
+const statRun = sx => sx.lastElementChild;                        // 카드(.sx) 안의 미는 칸(.sx-run)
+const statPitch = sx => statRun(sx).clientWidth / _st.n;          // 하루 한 칸의 화면 폭
+const statAt = sx => { const r = statRun(sx); return r.scrollWidth <= r.clientWidth && _st.N > _st.n ? -1 : Math.max(0, Math.min(_st.N - _st.n, Math.round((r.scrollWidth - r.clientWidth - r.scrollLeft) / statPitch(sx)))); };   // 지금 자리 = 오늘에서 며칠 전 (-1 = 아직 화면에 없음)
 function statScroll(e) {                                          // 미는 동안: 창이 하루 넘어가면 기간 글자는 바로, 평균은 0.11초 동안 더 안 넘어가면(= 느려졌으면) 바꾼다 — 빠르게 넘길 때 숫자가 깜빡이지 않게
-  if (!_st) return; const sx = e.currentTarget, off = statAt(sx);
+  if (!_st) return; const sx = e.currentTarget.parentNode, off = statAt(sx);
   if (off < 0 || off === statOff[sx.dataset.k]) return;
   statOff[sx.dataset.k] = off; statSum(sx, true); sx.classList.add('moving');
   clearTimeout(sx._t); sx._t = setTimeout(() => { statSum(sx); sx.classList.remove('moving'); }, 110);   // 타이머도 카드마다 — 한 카드의 관성이 도는 동안 다른 카드를 밀어도 서로 안 끊는다
@@ -1905,7 +1923,7 @@ function openGrowthSheet(rec, focus) {
     if (w == null && l == null && h == null) { toast('하나는 적어주세요'); return; }
     if ((w != null && !(w >= 1 && w <= 30)) || (l != null && !(l >= 30 && l <= 130)) || (h != null && !(h >= 25 && h <= 60))) { toast('숫자를 확인해주세요 (몸무게는 kg)'); return; }
     const fields = { day: dayV, weight_kg: w, length_cm: l, head_cm: h, note: $('g-note').value.trim() };
-    try {
+    once('sheet', $('sh-save'), async () => { try {
       if (entry) {
         const t = growth.find(r => r.day === dayV);          // 저장 순간 다시 확인 (다른 폰이 방금 적었을 수도)
         if (t) await db.updGrowth(t.id, fields); else await db.addGrowth({ baby_id: baby.id, user_id: me.id, ...fields });
@@ -1915,7 +1933,7 @@ function openGrowthSheet(rec, focus) {
         if (dayV !== rec.day && growth.some(r => r.day === dayV && r.id !== rec.id)) { toast('그날엔 이미 기록이 있어요. 그 줄을 눌러 고쳐주세요'); return; }
         await db.updGrowth(rec.id, fields); closeSheet(); renderGrowth(); toast('고쳤어요');
       }
-    } catch (e) { alert('저장 실패: ' + e.message); }
+    } catch (e) { alert('저장 실패: ' + e.message); } });
   };
 }
 
@@ -2097,8 +2115,8 @@ function openExtraSheet(rec) {
     if (!name) { toast('이름을 적어주세요'); return; } if (!day) { toast('날짜를 골라주세요'); return; }
     if (isDone && day > dstr(new Date())) { toast('맞은 날은 오늘까지만 돼요'); return; }
     const row = { name, dose: $('xv-dose').value.trim(), done_on: isDone ? day : null, due_on: isDone ? null : day, note: $('xv-note').value.trim() };
-    try { if (rec) await db.updExtra(rec.id, row); else await db.addExtra(row); closeSheet(); renderVax(); render(); toast(rec ? '고쳤어요' : `${name} 추가했어요`); }
-    catch (e) { alert('저장 실패: ' + e.message); }
+    once('sheet', $('xv-save'), async () => { try { if (rec) await db.updExtra(rec.id, row); else await db.addExtra(row); closeSheet(); renderVax(); render(); toast(rec ? '고쳤어요' : `${name} 추가했어요`); }
+    catch (e) { alert('저장 실패: ' + e.message); } });
   };
 }
 function homeVaxLine() {
@@ -2373,16 +2391,15 @@ const wakeOn = async () => { if (_wl || _wlBusy || !('wakeLock' in navigator) ||
   const sh = $('sheet'); if (!$('ft-clock') || sh.classList.contains('hidden') || sh.classList.contains('closing')) wakeOff(); };   // 잡는 사이 창이 닫혔으면 바로 놓기
 const wakeOff = () => { if (_wl) { _wl.release().catch(() => {}); _wl = null; } };
 const feedLiveName = l => { const d = l.detail || {}; return d.type === 'breast' ? `모유${d.side === 'l' ? ' 왼쪽' : d.side === 'r' ? ' 오른쪽' : ''}` : (FEED[d.type] || '수유'); };
-async function startFeed(type, side) {
-  if (saving) return; if (logs.some(feedOn)) return openFeedLive(logs.find(feedOn));
-  saving = true; setTimeout(() => saving = false, 1500);   // 연타로 두 번 시작되지 않게
+const startFeed = (type, side, btn) => once('feed', btn, async () => {
+  if (logs.some(feedOn)) return openFeedLive(logs.find(feedOn));
   const now = new Date().toISOString(), detail = { type, timer: true };
   if (type === 'breast') Object.assign(detail, { side: side || null, since: side ? now : null, lms: 0, rms: 0 });
   try {
     const row = await db.addLog({ baby_id: baby.id, user_id: me.id, kind: 'feed', at: now, ended_at: null, detail, note: '' });
     localStorage.setItem('bb-feedtype', type); render(); openFeedLive(row);
-  } catch (err) { alert('저장 실패: ' + err.message); resync(0); }
-}
+  } catch (err) { alert('저장 실패: ' + err.message); await reSee(); }
+});
 async function feedSet(id, d) {   // 화면은 바로, 서버는 뒤따라
   const l = logs.find(x => x.id === id); l.detail = d; paintFeedLive(); render();
   try { await db.updLog(id, { detail: d }); } catch (err) { alert('저장 실패: ' + err.message); resync(0); }
@@ -2401,22 +2418,22 @@ function feedPause(id) {   // 일시정지 ↔ 다시 시작. 다시 시작하�
   else { if (d.type === 'breast') { d.lms = sideMs(l, 'l', now); d.rms = sideMs(l, 'r', now); d.since = null; } d.pat = iso; }
   feedSet(id, d);
 }
-async function endFeed(id) {
-  const l = logs.find(x => x.id === id); if (!l || saving) return;
-  saving = true; setTimeout(() => saving = false, 1500);
+const endFeed = id => once('feed', $('ft-end'), async () => {
+  const l = logs.find(x => x.id === id); if (!l || !feedOn(l)) return;
   const now = Date.now(), d = { ...l.detail }, act = feedLiveMs(l, now), rested = (+d.pms || 0) > 0 || !!d.pat;
   if (d.type === 'breast') { d.l = minOfMs(sideMs(l, 'l', now)); d.r = minOfMs(sideMs(l, 'r', now)); d.min = d.l + d.r; delete d.side; delete d.since; delete d.lms; delete d.rms; }
   else if (rested) d.min = minOfMs(act);   // 쉬었으면 시작~끝과 실제 먹인 시간이 다르다 → 실제 분을 따로 적어 둔다 (안 쉬었으면 시작~끝이 곧 시간)
   delete d.pat; delete d.pms;
   try {
     await db.updLog(id, { ended_at: new Date(now).toISOString(), detail: d });
-    saving = false; render();
+    render();
     // 모유는 왼·오 분이 이미 채워져 적을 게 없다 → 조용히 저장만. 오래 켜 뒀어도 묻지 않는다 — 고칠 건 목록에서 눌러 고친다 (11-23 사장님 "팝업들은 다 안떠도")
     // 분유·유축만 양·메모 창 (양은 여기서 넣는다)
     if (d.type === 'breast') { clearInterval(_ftT); closeSheet(); return; }
     openSheet('feed', logs.find(x => x.id === id), true);
-  } catch (err) { alert('저장 실패: ' + err.message); resync(0); }
-}
+    once('sheet', null, async () => {}, 500);   // '끝' 자리에 '기록' 단추가 온다 — 끝을 한 번 더 누른 손이 빈 양을 저장하지 않게
+  } catch (err) { alert('저장 실패: ' + err.message); await reSee(); }
+}, 0);
 function paintFeedLive() {
   const sh = $('sheet'), l = logs.find(x => x.id === sh.dataset.live);
   if (!$('ft-clock') || sh.classList.contains('hidden') || sh.classList.contains('closing')) { wakeOff(); return clearInterval(_ftT); }
@@ -2511,7 +2528,7 @@ function openSheet(kind, log, ended) {   // ended = 방금 '끝'을 누른 수�
     const a = sheetAt(), e = $('f-fend').value, el = $('sheet').querySelector('.ft-len'); if (!el) return;
     const ed = e ? atFromTime(e, dstr(a)) : null; if (ed && ed < a) ed.setDate(ed.getDate() + 1);
     el.textContent = ed && ed - a <= 4 * 3600000 ? dur(a, ed) : '—'; });
-  for (const g of $('sheet').querySelectorAll('.ft-go')) g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) startFeed($('feed-type').querySelector('.on').dataset.v, b.dataset.go); });
+  for (const g of $('sheet').querySelectorAll('.ft-go')) g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) startFeed($('feed-type').querySelector('.on').dataset.v, b.dataset.go, b); });
   $('sheet').querySelector('.ml')?.addEventListener('click', e => {   // 계산기처럼: 0 = 비우기, +5/+10/+20/+50 = 더하기 (10-04 사장님)
     const b = e.target.closest('button'); if (!b) return; const add = +b.dataset.add;
     $('f-ml').value = add ? (+$('f-ml').value || 0) + add : 0;
@@ -2675,9 +2692,9 @@ function datePill(el, ds) {   // 제목 옆 날짜 알약 — 오늘 = 초록 "�
   el.textContent = ds === today ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${ds === dstr(y) ? ' · 어제' : ''}`;
   el.classList.toggle('past', ds !== today); el.classList.toggle('today', ds === today);
 }
-let saving = false;   // 저장 버튼 두 번 눌림 막기 (10-28 사장님 "실수로 두번 저장될때 대비")
 async function saveSheet() {
-  if (saving) return;
+  if (_lock.has('sheet')) { if (_lock.get('sheet') && _lock.get('sheet') !== $('sh-save')) toast('앞 기록을 저장하는 중이에요'); return; }   // 저장 버튼 두 번 눌림 막기 (10-28 사장님 "실수로 두번 저장될때 대비")
+  if ($('sheet').querySelector('.ft-go .wait')) return;   // '시간 재기'를 저장하는 중에 같은 창의 '기록'까지 들어가지 않게 (12-14)
   const kind = $('sheet').dataset.kind;
   let at = sheetAt();
   const detail = {}; let ended_at = editing ? editing.ended_at : null;
@@ -2708,12 +2725,15 @@ async function saveSheet() {
   // 새 기록인데 같은 종류가 같은 시각(±1분)에 이미 있으면 한 번 묻는다 — 둘이 같이 적었거나 두 번 저장한 경우
   const dup = !editing && logs.find(l => l.kind === kind && Math.abs(new Date(l.at) - at) < 60000);
   if (dup && !confirm(`${hhmm(dup.at)}에 ${KIND[kind]} 기록이 이미 있어요.\n하나 더 저장할까요?`)) return;
-  saving = true; $('sh-save').disabled = true;
-  try {
-    if (editing) await db.updLog(editing.id, row); else await db.addLog(row);
-    closeSheet(); render(); toast(editing ? '고쳤어요' : `${KIND[kind]} 기록했어요`);
-  } catch (e) { alert('저장 실패: ' + e.message); }
-  finally { saving = false; $('sh-save').disabled = false; }
+  const ed = editing, btn = $('sh-save');
+  return once('sheet', btn, async () => {
+    try {
+      if (ed) await db.updLog(ed.id, row); else await db.addLog(row);
+      btn.disabled = true;   // 창이 내려가는 동안 한 번 더 눌러도 안 먹게. 단추는 창을 열 때마다 새로 만들어진다
+      if (btn.isConnected) closeSheet();   // 기다리는 사이 창을 닫고 다른 창을 열었으면 그 창은 건드리지 않는다
+      render(); toast(ed ? '고쳤어요' : `${KIND[kind]} 기록했어요`);
+    } catch (e) { alert('저장 실패: ' + e.message); await reSee(); }
+  }, 0);
 }
 
 // ── 홈 이벤트
@@ -2722,8 +2742,7 @@ document.querySelector('.quick').addEventListener('click', async e => {
   const kind = b.dataset.kind;
   if (rollDay()) render();   // 오늘을 보던 채 자정을 넘겼으면 먼저 새 오늘로 — 안 그러면 잠 버튼이 '지난 날 잠 적는 창'을 띄우고, 재는 중인 수유 창도 안 열린다 (12-09)
   if (kind === 'sleep' && day !== dstr(new Date())) return openSheet('sleep');   // 지난 날 화면에선 잠든·깬 시각을 적는 창 (11-06)
-  if (kind === 'sleep') {
-    if (saving) return; saving = true; setTimeout(() => saving = false, 1500);   // 잠 버튼 연타로 잠듦·깸이 연달아 찍히지 않게 (10-28)
+  if (kind === 'sleep') return once('sleep', b, async () => {   // 잠 버튼 연타로 잠듦·깸이 연달아 찍히지 않게 (10-28 → 12-14 저장이 끝날 때까지)
     // 실패해도 조용히 멈추지 않게 (v0.25: 배우자가 누른 잠을 '지금 깸' 하면 서버 규칙에 막혀 먹통처럼 보였음)
     let open = logs.find(l => l.kind === 'sleep' && !l.ended_at);
     try {
@@ -2735,9 +2754,8 @@ document.querySelector('.quick').addEventListener('click', async e => {
         await db.updLog(open.id, { detail: d }); render(); toast(re ? '같은 잠으로 이어 재요' : `${t} 잤어요`); return; }
       await db.addLog({ baby_id: baby.id, user_id: me.id, kind: 'sleep', at: new Date().toISOString(), ended_at: null, detail: {}, note: '' });
       render(); toast('잠든 시각 기록했어요');
-    } catch (err) { alert('저장 실패: ' + err.message); resync(0); }
-    return;
-  }
+    } catch (err) { alert('저장 실패: ' + err.message); await reSee(); }
+  });
   if (kind === 'feed' && day === dstr(new Date())) { const on = logs.find(feedOn); if (on) return openFeedLive(on); }   // 재는 중이면 재는 창 (11-20)
   openSheet(kind);
 });
@@ -2749,13 +2767,15 @@ function slpSettle() {   // 깬 채로 wakeMax 를 넘겼거나 깬 뒤 수유�
     _slpSettled.add(l.id); slpClose(l).then(() => render()).catch(() => setTimeout(() => _slpSettled.delete(l.id), 60000)); }
 }
 async function slpSplit(l) {   // 잘못 묶인 잠 되돌리기: 깬 구간마다 잘라 따로따로 잠으로. 첫 토막은 원래 기록(메모 · 쓴 사람 그대로), 나머지는 새 기록
-  if (saving) return; const segs = slpSegs(l); if (segs.length < 2) return; saving = true;
+  const segs = slpSegs(l); if (segs.length < 2) return;
+  return once('sheet', null, async () => {
   const d = { ...(l.detail || {}) }, live = !l.ended_at && !slpPaused(l); delete d.wk; delete d.pms; delete d.pat;
   try {
     for (let i = 1; i < segs.length; i++) { await db.addLog({ baby_id: baby.id, user_id: me.id, kind: 'sleep', at: new Date(segs[i][0]).toISOString(), ended_at: live && i === segs.length - 1 ? null : new Date(segs[i][1]).toISOString(), detail: {}, note: '' }); await new Promise(r => setTimeout(r, 3)); }
     await db.updLog(l.id, { ended_at: new Date(segs[0][1]).toISOString(), detail: d });
     closeSheet(); render(); toast(`잠 ${segs.length}개로 나눴어요`);
-  } catch (err) { alert('저장 실패: ' + err.message); resync(0); } finally { saving = false; }
+  } catch (err) { alert('저장 실패: ' + err.message); await reSee(); }
+  });
 }
 $('st-sleep-chip').onclick = () => { const o = logs.find(l => l.kind === 'sleep' && !l.ended_at); if (o) openSheet('sleep', o); };   // 자는 중 줄을 누르면 그 잠을 열어 깬 시각 입력 (10-08)
 $('rows').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; const l = logs.find(x => x.id === r.dataset.id); if (l) feedOn(l) ? openFeedLive(l) : openSheet(l.kind, l); });
@@ -2778,7 +2798,7 @@ $('notes').addEventListener('click', async e => {
 });
 $('noteform').addEventListener('submit', async e => {
   e.preventDefault(); const t = $('note-in').value.trim(); if (!t) return;
-  try { await db.addNote(t); $('note-in').value = ''; $('note-btn').disabled = true; render(); } catch (err) { alert('남기기 실패: ' + err.message); }
+  once('note', $('note-btn'), async () => { try { await db.addNote(t); $('note-in').value = ''; $('note-btn').disabled = true; render(); } catch (err) { alert('남기기 실패: ' + err.message); } });
 });
 // ── 아기 사진: 정사각 512 JPEG로 줄여 Storage(baby-photos/<baby_id>/<ts>.jpg)에 올리고 공개 URL을 babies.photo_url에
 const BABY_FACE = 'img/아기-2g-원형.png';
@@ -2884,7 +2904,7 @@ function fillSettings() {
   $('set-nick').textContent = me.nickname; $('set-members').textContent = Object.values(nickById).join(', ');
   charGrid($('char-seg'), charOf(me.id), false, true); _charKeep = false;   // 11-20 사장님 "설정화면도 해줘야지" — 설정도 여자·남자 나눠 아래로
 }
-const VER = 'v1.39 · 12-11';
+const VER = 'v1.40 · 12-14';
 $('ver').textContent = '기특일기 ' + VER;
 $('reload-ver').textContent = VER.split(' · ')[0];
 // ── 새 판 자동 반영: 홈 화면 앱은 화면을 이어 쓰므로, 앞으로 올 때마다 서버의 VER를 보고 다르면 새로고침
